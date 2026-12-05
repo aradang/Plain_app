@@ -1115,6 +1115,24 @@
       margin-top: 8px;
     }
 
+    .qr-connect-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      text-align: center;
+    }
+
+    .qr-canvas-frame {
+      display: inline-block;
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 8px;
+    }
+
     .toast-banner {
       position: fixed;
       top: 14px;
@@ -2106,13 +2124,14 @@
     </div>
   </div>
 
-  <!-- MODAL: Ghi khoản thu nhập vào hũ -->
+  <!-- MODAL: Ghi / Chỉnh sửa khoản thu nhập vào hũ -->
   <div id="incomeModal" class="modal-backdrop" onclick="backdropClose(event, 'incomeModal')">
     <div class="modal-sheet">
       <div class="modal-head">
-        <strong>Ghi khoản thu / Nạp tiền</strong>
+        <strong id="incomeModalTitle">Ghi khoản thu / Nạp tiền</strong>
         <button class="btn btn-xs" onclick="closeModal('incomeModal')">Đóng</button>
       </div>
+      <input type="hidden" id="editIncomeId" />
       <div class="form-group">
         <label class="form-label">Số tiền thu vào (đ)</label>
         <input id="incAmount" class="input" type="text" inputmode="numeric" placeholder="VD: 500.000" oninput="formatCurrencyInput(this)" />
@@ -2125,7 +2144,29 @@
         <label class="form-label">Nguồn thu / Ghi chú</label>
         <input id="incNote" class="input" type="text" placeholder="VD: Lương, Job phụ, Thưởng..." />
       </div>
-      <button class="btn btn-green" style="width:100%;" onclick="submitIncome()">Lưu khoản thu</button>
+      <div id="incDateGroup" class="form-group" style="display:none;">
+        <label class="form-label">Ngày thu</label>
+        <input id="incDate" class="input" type="date" />
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="deleteIncomeBtn" type="button" class="btn btn-red" style="display:none;" onclick="requestDeleteIncomeFromModal()">Xóa</button>
+        <button id="saveIncomeBtn" class="btn btn-green" style="flex:1;" onclick="submitIncome()">Lưu khoản thu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Xác nhận xóa khoản thu -->
+  <div id="confirmDeleteIncomeModal" class="modal-backdrop" onclick="backdropClose(event, 'confirmDeleteIncomeModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>Xác nhận xóa khoản thu</strong>
+        <button class="btn btn-xs" onclick="closeModal('confirmDeleteIncomeModal')">Đóng</button>
+      </div>
+      <p id="deleteIncomeMsg" style="font-size:13px; color:var(--text-muted); margin-bottom:12px;"></p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" style="flex:1;" onclick="closeModal('confirmDeleteIncomeModal')">Hủy</button>
+        <button class="btn btn-red" style="flex:1;" onclick="confirmDeleteIncome()">Xóa khoản thu</button>
+      </div>
     </div>
   </div>
 
@@ -2229,6 +2270,19 @@
           <div class="sync-actions-grid">
             <button class="btn btn-xs" onclick="syncWithGithub('pull')">↓ Kéo từ Cloud</button>
             <button class="btn btn-xs" onclick="syncWithGithub('push')">↑ Đẩy lên Cloud</button>
+          </div>
+          <div class="sync-actions-grid">
+            <button id="toggleQrBtn" class="btn btn-xs" onclick="toggleSyncQrBox()">Hiện mã QR</button>
+            <button class="btn btn-xs" onclick="copyQuickConnectLink()">Chép link 1 chạm</button>
+          </div>
+          <div id="syncQrBox" class="qr-connect-box" style="display:none;">
+            <div class="qr-canvas-frame">
+              <canvas id="syncQrCanvas" width="188" height="188" style="display:block; width:188px; height:188px;"></canvas>
+            </div>
+            <div style="font-size:11px; color:var(--text-muted); line-height:1.4;">
+              Dùng camera điện thoại/tablet quét mã này để kết nối 1 chạm.<br>
+              Mã QR được vẽ offline ngay trên máy, không gửi đi đâu.
+            </div>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
             <span id="syncGistInfo" style="font-size:10px; color:var(--text-muted);"></span>
@@ -2476,6 +2530,7 @@
     function openBackupModal() {
       const previewCanvas = document.getElementById('pwaIconPreview');
       if (previewCanvas) drawPwaIconCanvas(previewCanvas, 48);
+      hideSyncQrBox();
       renderSyncModalUI();
       openModal('backupModal');
     }
@@ -3830,12 +3885,18 @@
           const jar = appData.jars.find(j => j.id === e.jarId);
           const isIncome = e.type === 'income';
           return `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:12px;">
-              <div>
-                <div style="font-weight:600;">${escapeHtml(e.note || (isIncome ? 'Khoản thu' : 'Khoản chi'))}</div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--border); font-size:12px;">
+              <div style="min-width:0; flex:1;">
+                <div style="font-weight:600; word-break:break-word;">${escapeHtml(e.note || (isIncome ? 'Khoản thu' : 'Khoản chi'))}</div>
                 <div style="font-size:11px; color:var(--text-muted);">${e.date.slice(5).replace('-', '/')} • Hũ ${escapeHtml(jar ? jar.name : 'Đã xóa')}${e.borrowNote ? ' (' + escapeHtml(e.borrowNote) + ')' : ''}</div>
               </div>
-              <strong class="${isIncome ? 'tx-income' : 'tx-expense'}">${isIncome ? '+' : '-'}${formatVND(e.amount)}đ</strong>
+              <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                <strong class="${isIncome ? 'tx-income' : 'tx-expense'}">${isIncome ? '+' : '-'}${formatVND(e.amount)}đ</strong>
+                ${isIncome ? `
+                  <button class="btn btn-xs" style="padding:3px 6px;" title="Chỉnh sửa khoản thu" onclick="openEditIncomeModal('${e.id}')">✎</button>
+                  <button class="btn btn-xs" style="padding:3px 6px; color:var(--red-text);" title="Xóa khoản thu" onclick="openDeleteIncomeModal('${e.id}')">✕</button>
+                ` : ''}
+              </div>
             </div>
           `;
         }).join('');
@@ -3945,25 +4006,85 @@
       document.getElementById('expensePieContent').innerHTML = svgHtml + legendHtml;
     }
 
-    function openIncomeModal() {
-      document.getElementById('incAmount').value = '';
-      document.getElementById('incNote').value = '';
-      document.getElementById('incJarSelect').innerHTML = appData.jars.map(j => {
+    let pendingDeleteIncomeId = null;
+
+    function populateIncomeJarOptions(selectedJarId) {
+      const sel = document.getElementById('incJarSelect');
+      sel.innerHTML = appData.jars.map(j => {
         const tag = isSavingsJar(j) ? ' [Tiết kiệm]' : '';
         const balText = isSavingsJar(j) && !showSavingsAmounts ? '••••••' : `${formatVND(j.balance)}đ`;
         return `<option value="${j.id}">${escapeHtml(j.name)}${tag} (Hiện có ${balText})</option>`;
       }).join('');
+      if (selectedJarId && appData.jars.some(j => j.id === selectedJarId)) {
+        sel.value = selectedJarId;
+      }
+    }
+
+    function openIncomeModal() {
+      document.getElementById('editIncomeId').value = '';
+      document.getElementById('incomeModalTitle').textContent = 'Ghi khoản thu / Nạp tiền';
+      document.getElementById('saveIncomeBtn').textContent = 'Lưu khoản thu';
+      document.getElementById('deleteIncomeBtn').style.display = 'none';
+      document.getElementById('incDateGroup').style.display = 'none';
+      document.getElementById('incAmount').value = '';
+      document.getElementById('incNote').value = '';
+      document.getElementById('incDate').value = getTodayStr();
+      populateIncomeJarOptions(null);
+      openModal('incomeModal');
+    }
+
+    function openEditIncomeModal(id) {
+      const tx = appData.expenses.find(e => e.id === id && e.type === 'income');
+      if (!tx) return;
+      document.getElementById('editIncomeId').value = tx.id;
+      document.getElementById('incomeModalTitle').textContent = 'Chỉnh sửa khoản thu';
+      document.getElementById('saveIncomeBtn').textContent = 'Lưu thay đổi';
+      document.getElementById('deleteIncomeBtn').style.display = 'inline-flex';
+      document.getElementById('incDateGroup').style.display = 'block';
+      document.getElementById('incAmount').value = formatVND(tx.amount);
+      document.getElementById('incNote').value = tx.note || '';
+      document.getElementById('incDate').value = tx.date || getTodayStr();
+      populateIncomeJarOptions(tx.jarId);
       openModal('incomeModal');
     }
 
     function submitIncome() {
+      const editId = document.getElementById('editIncomeId').value;
       const amount = parseVND(document.getElementById('incAmount').value);
       const jarId = document.getElementById('incJarSelect').value;
       const note = document.getElementById('incNote').value.trim();
+      const dateVal = document.getElementById('incDate').value || getTodayStr();
       if (amount <= 0) return;
 
       const jar = appData.jars.find(j => j.id === jarId);
       if (!jar) return;
+
+      if (editId) {
+        const tx = appData.expenses.find(e => e.id === editId && e.type === 'income');
+        if (!tx) return;
+        const oldAmount = Number(tx.amount) || 0;
+        const oldJar = appData.jars.find(j => j.id === tx.jarId);
+
+        if (oldJar && oldJar.id === jar.id) {
+          jar.balance = Math.max(0, (Number(jar.balance) || 0) - oldAmount + amount);
+        } else {
+          if (oldJar) {
+            oldJar.balance = Math.max(0, (Number(oldJar.balance) || 0) - oldAmount);
+          }
+          jar.balance = (Number(jar.balance) || 0) + amount;
+        }
+
+        tx.amount = amount;
+        tx.jarId = jarId;
+        tx.note = note;
+        tx.date = dateVal;
+
+        saveData();
+        closeModal('incomeModal');
+        renderMoneyTab();
+        showToast('Đã cập nhật khoản thu');
+        return;
+      }
 
       jar.balance += amount;
       appData.expenses.unshift({
@@ -3980,6 +4101,41 @@
       closeModal('incomeModal');
       renderMoneyTab();
       showToast(`Đã cộng +${formatVND(amount)}đ vào hũ ${jar.name}`);
+    }
+
+    function openDeleteIncomeModal(id) {
+      const tx = appData.expenses.find(e => e.id === id && e.type === 'income');
+      if (!tx) return;
+      pendingDeleteIncomeId = id;
+      const jar = appData.jars.find(j => j.id === tx.jarId);
+      const msgEl = document.getElementById('deleteIncomeMsg');
+      msgEl.textContent = `Bạn có chắc muốn xóa khoản thu "${tx.note || 'Khoản thu'}" (+${formatVND(tx.amount)}đ)?` +
+        (jar ? ` Số dư hũ "${jar.name}" sẽ được trừ lại tương ứng.` : '');
+      openModal('confirmDeleteIncomeModal');
+    }
+
+    function requestDeleteIncomeFromModal() {
+      const id = document.getElementById('editIncomeId').value;
+      if (!id) return;
+      closeModal('incomeModal');
+      openDeleteIncomeModal(id);
+    }
+
+    function confirmDeleteIncome() {
+      if (!pendingDeleteIncomeId) return;
+      const tx = appData.expenses.find(e => e.id === pendingDeleteIncomeId && e.type === 'income');
+      if (tx) {
+        const jar = appData.jars.find(j => j.id === tx.jarId);
+        if (jar) {
+          jar.balance = Math.max(0, (Number(jar.balance) || 0) - (Number(tx.amount) || 0));
+        }
+        appData.expenses = appData.expenses.filter(e => e.id !== pendingDeleteIncomeId);
+        saveData();
+      }
+      pendingDeleteIncomeId = null;
+      closeModal('confirmDeleteIncomeModal');
+      renderMoneyTab();
+      showToast('Đã xóa khoản thu');
     }
 
     function openExpenseModal() {
@@ -4914,10 +5070,429 @@
     function disconnectGithubSync() {
       clearTimeout(syncPushTimer);
       clearSyncConfig();
+      hideSyncQrBox();
       setSyncState('off', 'Chưa kết nối');
       renderSyncModalUI();
       showToast('Đã ngắt kết nối đồng bộ trên máy này');
     }
+
+    // ================= KẾT NỐI 1 CHẠM (LINK + MÃ QR OFFLINE) =================
+    const QR_VERSIONS_L = [
+      null,
+      { size: 21, total: 26,  ec: 7,  blocks: [[1, 19]], align: [] },
+      { size: 25, total: 44,  ec: 10, blocks: [[1, 34]], align: [6, 18] },
+      { size: 29, total: 70,  ec: 15, blocks: [[1, 55]], align: [6, 22] },
+      { size: 33, total: 100, ec: 20, blocks: [[1, 80]], align: [6, 26] },
+      { size: 37, total: 134, ec: 26, blocks: [[1, 108]], align: [6, 30] },
+      { size: 41, total: 172, ec: 18, blocks: [[2, 68]], align: [6, 34] },
+      { size: 45, total: 196, ec: 20, blocks: [[2, 78]], align: [6, 22, 38] },
+      { size: 49, total: 242, ec: 24, blocks: [[2, 97]], align: [6, 24, 42] },
+      { size: 53, total: 292, ec: 30, blocks: [[2, 116]], align: [6, 26, 46] },
+      { size: 57, total: 346, ec: 18, blocks: [[2, 68], [2, 69]], align: [6, 28, 50] }
+    ];
+
+    function qrGfMul(a, b) {
+      let r = 0;
+      for (let i = 0; i < 8; i++) {
+        if (b & 1) r ^= a;
+        const hi = a & 0x80;
+        a = (a << 1) & 0xFF;
+        if (hi) a ^= 0x1D;
+        b >>= 1;
+      }
+      return r;
+    }
+
+    function qrRsRemainder(data, ecCount) {
+      let poly = [1];
+      let root = 1;
+      for (let i = 0; i < ecCount; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        for (let j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= qrGfMul(poly[j], root);
+        }
+        poly = next;
+        root = qrGfMul(root, 2);
+      }
+      const rem = new Array(ecCount).fill(0);
+      for (let i = 0; i < data.length; i++) {
+        const factor = data[i] ^ rem.shift();
+        rem.push(0);
+        if (factor !== 0) {
+          for (let j = 0; j < ecCount; j++) {
+            rem[j] ^= qrGfMul(poly[j + 1], factor);
+          }
+        }
+      }
+      return rem;
+    }
+
+    function qrFormatBits(mask) {
+      const d = (1 << 3) | mask; // Level L = 01
+      let c = d << 10;
+      for (let i = 14; i >= 10; i--) {
+        if ((c >> i) & 1) c ^= (0x537 << (i - 10));
+      }
+      return ((d << 10) | c) ^ 0x5412;
+    }
+
+    function qrVersionBits(ver) {
+      let c = ver << 12;
+      for (let i = 17; i >= 12; i--) {
+        if ((c >> i) & 1) c ^= (0x1F25 << (i - 12));
+      }
+      return (ver << 12) | c;
+    }
+
+    function qrWriteFormat(mat, size, mask) {
+      const fmt = qrFormatBits(mask);
+      const c1 = [
+        [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+        [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8]
+      ];
+      const c2 = [
+        [size - 1, 8], [size - 2, 8], [size - 3, 8], [size - 4, 8], [size - 5, 8], [size - 6, 8], [size - 7, 8],
+        [8, size - 8], [8, size - 7], [8, size - 6], [8, size - 5], [8, size - 4], [8, size - 3], [8, size - 2], [8, size - 1]
+      ];
+      for (let i = 0; i < 15; i++) {
+        const bit = (fmt >> (14 - i)) & 1;
+        mat[c1[i][0]][c1[i][1]] = bit;
+        mat[c2[i][0]][c2[i][1]] = bit;
+      }
+    }
+
+    function qrPenaltyScore(mat, size) {
+      let score = 0;
+      const evalLine = (arr) => {
+        let runColor = arr[0], runLen = 1;
+        for (let i = 1; i < size; i++) {
+          if (arr[i] === runColor) {
+            runLen++;
+          } else {
+            if (runLen >= 5) score += 3 + (runLen - 5);
+            runColor = arr[i];
+            runLen = 1;
+          }
+        }
+        if (runLen >= 5) score += 3 + (runLen - 5);
+        for (let i = 0; i <= size - 11; i++) {
+          if ((arr[i] === 1 && arr[i+1] === 0 && arr[i+2] === 1 && arr[i+3] === 1 && arr[i+4] === 1 && arr[i+5] === 0 && arr[i+6] === 1 && arr[i+7] === 0 && arr[i+8] === 0 && arr[i+9] === 0 && arr[i+10] === 0) ||
+              (arr[i] === 0 && arr[i+1] === 0 && arr[i+2] === 0 && arr[i+3] === 0 && arr[i+4] === 1 && arr[i+5] === 0 && arr[i+6] === 1 && arr[i+7] === 1 && arr[i+8] === 1 && arr[i+9] === 0 && arr[i+10] === 1)) {
+            score += 40;
+          }
+        }
+      };
+      for (let r = 0; r < size; r++) evalLine(mat[r]);
+      for (let c = 0; c < size; c++) {
+        const col = [];
+        for (let r = 0; r < size; r++) col.push(mat[r][c]);
+        evalLine(col);
+      }
+      let dark = 0;
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (mat[r][c]) dark++;
+          if (r < size - 1 && c < size - 1) {
+            const v = mat[r][c];
+            if (v === mat[r][c+1] && v === mat[r+1][c] && v === mat[r+1][c+1]) score += 3;
+          }
+        }
+      }
+      score += Math.floor(Math.abs((dark * 20) / (size * size) - 10)) * 10;
+      return score;
+    }
+
+    function generateQrMatrix(text) {
+      const bytes = typeof TextEncoder !== 'undefined'
+        ? Array.from(new TextEncoder().encode(text))
+        : Array.from(unescape(encodeURIComponent(text))).map(ch => ch.charCodeAt(0));
+
+      let ver = 0;
+      let totalDataBytes = 0;
+      for (let v = 1; v < QR_VERSIONS_L.length; v++) {
+        const sp = QR_VERSIONS_L[v];
+        const dBytes = sp.blocks.reduce((sum, b) => sum + b[0] * b[1], 0);
+        const cap = dBytes - (v >= 10 ? 3 : 2);
+        if (bytes.length <= cap) {
+          ver = v;
+          totalDataBytes = dBytes;
+          break;
+        }
+      }
+      if (!ver) return null;
+
+      const spec = QR_VERSIONS_L[ver];
+      const size = spec.size;
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+      };
+
+      pushBits(4, 4); // Byte mode
+      pushBits(bytes.length, ver >= 10 ? 16 : 8);
+      bytes.forEach(b => pushBits(b, 8));
+
+      const totalDataBits = totalDataBytes * 8;
+      const termLen = Math.min(4, totalDataBits - bits.length);
+      for (let i = 0; i < termLen; i++) bits.push(0);
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataBytes = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let val = 0;
+        for (let j = 0; j < 8; j++) val = (val << 1) | bits[i + j];
+        dataBytes.push(val);
+      }
+      let padToggle = 0;
+      while (dataBytes.length < totalDataBytes) {
+        dataBytes.push(padToggle % 2 === 0 ? 0xEC : 0x11);
+        padToggle++;
+      }
+
+      const blocks = [];
+      let cursor = 0;
+      spec.blocks.forEach(([cnt, len]) => {
+        for (let i = 0; i < cnt; i++) {
+          const slice = dataBytes.slice(cursor, cursor + len);
+          cursor += len;
+          blocks.push({ data: slice, ec: qrRsRemainder(slice, spec.ec) });
+        }
+      });
+
+      const allBytes = [];
+      const maxDataLen = Math.max(...blocks.map(b => b.data.length));
+      for (let i = 0; i < maxDataLen; i++) {
+        blocks.forEach(b => { if (i < b.data.length) allBytes.push(b.data[i]); });
+      }
+      for (let i = 0; i < spec.ec; i++) {
+        blocks.forEach(b => allBytes.push(b.ec[i]));
+      }
+
+      const base = Array.from({ length: size }, () => new Array(size).fill(0));
+      const isFunc = Array.from({ length: size }, () => new Array(size).fill(false));
+
+      const setFunc = (r, c, val) => {
+        if (r >= 0 && r < size && c >= 0 && c < size) {
+          base[r][c] = val;
+          isFunc[r][c] = true;
+        }
+      };
+
+      const drawFinder = (tr, tc) => {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const dark = inBox && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+            setFunc(tr + dr, tc + dc, dark ? 1 : 0);
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(0, size - 7);
+      drawFinder(size - 7, 0);
+
+      for (let i = 8; i < size - 8; i++) {
+        setFunc(6, i, i % 2 === 0 ? 1 : 0);
+        setFunc(i, 6, i % 2 === 0 ? 1 : 0);
+      }
+
+      spec.align.forEach(ar => {
+        spec.align.forEach(ac => {
+          if ((ar <= 8 && ac <= 8) || (ar <= 8 && ac >= size - 9) || (ar >= size - 9 && ac <= 8)) return;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+              setFunc(ar + dr, ac + dc, dark ? 1 : 0);
+            }
+          }
+        });
+      });
+
+      // Chừa vùng Format Info & chấm tối cố định
+      for (let i = 0; i <= 8; i++) {
+        if (i !== 6) { setFunc(8, i, 0); setFunc(i, 8, 0); }
+      }
+      for (let i = size - 8; i < size; i++) {
+        setFunc(8, i, 0);
+        if (i > size - 8) setFunc(i, 8, 0);
+      }
+      setFunc(size - 8, 8, 1);
+
+      if (ver >= 7) {
+        const vBits = qrVersionBits(ver);
+        for (let i = 0; i < 18; i++) {
+          const bit = (vBits >> i) & 1;
+          const a = Math.floor(i / 3);
+          const b = size - 11 + (i % 3);
+          setFunc(a, b, bit);
+          setFunc(b, a, bit);
+        }
+      }
+
+      let bitIdx = 0;
+      let up = true;
+      for (let right = size - 1; right >= 1; right -= 2) {
+        if (right === 6) right = 5;
+        for (let vert = 0; vert < size; vert++) {
+          const r = up ? (size - 1 - vert) : vert;
+          for (let j = 0; j < 2; j++) {
+            const c = right - j;
+            if (!isFunc[r][c]) {
+              let dark = 0;
+              if (bitIdx < allBytes.length * 8) {
+                dark = (allBytes[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+              }
+              base[r][c] = dark;
+              bitIdx++;
+            }
+          }
+        }
+        up = !up;
+      }
+
+      const maskCond = [
+        (r, c) => (r + c) % 2 === 0,
+        (r, c) => r % 2 === 0,
+        (r, c) => c % 3 === 0,
+        (r, c) => (r + c) % 3 === 0,
+        (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+        (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+        (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+        (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0
+      ];
+
+      let bestMat = null;
+      let bestScore = Infinity;
+      for (let m = 0; m < 8; m++) {
+        const cand = base.map(row => row.slice());
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (!isFunc[r][c] && maskCond[m](r, c)) cand[r][c] ^= 1;
+          }
+        }
+        qrWriteFormat(cand, size, m);
+        const sc = qrPenaltyScore(cand, size);
+        if (sc < bestScore) {
+          bestScore = sc;
+          bestMat = cand;
+        }
+      }
+      return bestMat;
+    }
+
+    function drawQrToCanvas(canvas, text) {
+      const mat = generateQrMatrix(text);
+      if (!mat) return false;
+      const n = mat.length;
+      const quiet = 4;
+      const total = n + quiet * 2;
+      const scale = Math.max(3, Math.floor(240 / total));
+      const dim = total * scale;
+      canvas.width = dim;
+      canvas.height = dim;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, dim, dim);
+      ctx.fillStyle = '#0f172a';
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          if (mat[r][c]) {
+            ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+          }
+        }
+      }
+      return true;
+    }
+
+    function getQuickConnectLink() {
+      const cfg = loadSyncConfig();
+      if (!cfg || !cfg.token) return '';
+      const base = (location.protocol === 'https:' || location.protocol === 'http:')
+        ? (location.origin + location.pathname)
+        : 'https://aradang.github.io/Plain_app/';
+      return `${base}#plain_sync=${encodeURIComponent(cfg.token)}`;
+    }
+
+    function hideSyncQrBox() {
+      const box = document.getElementById('syncQrBox');
+      const btn = document.getElementById('toggleQrBtn');
+      if (box) box.style.display = 'none';
+      if (btn) btn.textContent = 'Hiện mã QR';
+    }
+
+    function toggleSyncQrBox() {
+      const box = document.getElementById('syncQrBox');
+      const btn = document.getElementById('toggleQrBtn');
+      const canvas = document.getElementById('syncQrCanvas');
+      if (!box || !canvas) return;
+
+      const isOpen = box.style.display !== 'none';
+      if (isOpen) {
+        hideSyncQrBox();
+        return;
+      }
+
+      const link = getQuickConnectLink();
+      if (!link) return;
+      const ok = drawQrToCanvas(canvas, link);
+      if (!ok) {
+        showToast('Đường dẫn quá dài để tạo mã QR');
+        return;
+      }
+      box.style.display = 'block';
+      if (btn) btn.textContent = 'Ẩn mã QR';
+    }
+
+    function copyQuickConnectLink() {
+      const link = getQuickConnectLink();
+      if (!link) return;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = link;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, link.length);
+        const copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(copied ? 'Đã chép link kết nối 1 chạm!' : 'Không thể tự sao chép trên trình duyệt này');
+      } catch (e) {
+        showToast('Không thể sao chép link lúc này');
+      }
+    }
+
+    function handleHashQuickConnect() {
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#plain_sync=')) return false;
+      const rawToken = decodeURIComponent(hash.slice('#plain_sync='.length)).trim();
+      try {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch (e) {
+        window.location.hash = '';
+      }
+      if (!rawToken) return false;
+
+      const prevCfg = loadSyncConfig();
+      const sameToken = prevCfg && prevCfg.token === rawToken;
+      saveSyncConfig({
+        token: rawToken,
+        gistId: sameToken ? prevCfg.gistId : null,
+        lastSyncAt: sameToken ? prevCfg.lastSyncAt : 0,
+        pendingPush: false
+      });
+      renderSyncModalUI();
+      showToast('Đã nhận kết nối 1 chạm! Đang đồng bộ...');
+      lastAutoPullTs = Date.now();
+      syncWithGithub('manual');
+      return true;
+    }
+
+    window.addEventListener('hashchange', () => {
+      handleHashQuickConnect();
+    });
 
     // Tự kéo bản mới nhất khi mở lại app hoặc vừa có mạng lại
     document.addEventListener('visibilitychange', () => {
@@ -4939,7 +5514,7 @@
     renderSmartCountdown();
     renderCalendar();
     renderSyncModalUI();
-    if (loadSyncConfig()?.token) {
+    if (!handleHashQuickConnect() && loadSyncConfig()?.token) {
       lastAutoPullTs = Date.now();
       syncWithGithub('auto');
     }
