@@ -104,6 +104,42 @@
       color: var(--green-text);
     }
 
+    body.dark .savings-section,
+    body.dark .lock-notice-box,
+    body.dark .withdraw-box,
+    body.dark .streak-nudge {
+      background: var(--surface-alt);
+      border-color: var(--border);
+    }
+
+    body.dark .streak-cell.rest {
+      background: #1e293b;
+      color: #64748b;
+    }
+
+    body.dark .streak-cell.missed {
+      background: #3b151a;
+      border-color: #7f1d1d;
+      color: #f87171;
+    }
+
+    body.dark .streak-cell.today-due {
+      background: #332106;
+      border-color: #d97706;
+      color: #fbbf24;
+    }
+
+    body.dark .nothing-result-box,
+    body.dark .nothing-item {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    body.dark .nothing-lock-box {
+      background: var(--surface-alt);
+      border-color: var(--border);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -867,18 +903,18 @@
       max-width: 480px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
     }
 
     .nav-btn {
       border: none;
       background: transparent;
-      padding: 9px 4px 10px;
+      padding: 9px 2px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       color: var(--text-muted);
       cursor: pointer;
@@ -1039,6 +1075,46 @@
       margin-top: 8px;
     }
 
+    /* Đồng bộ GitHub Secret Gist */
+    .sync-box {
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sync-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .sync-dot.ok { background: var(--green); }
+    .sync-dot.busy { background: var(--amber); }
+    .sync-dot.err { background: var(--red); }
+
+    .sync-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
     .toast-banner {
       position: fixed;
       top: 14px;
@@ -1058,6 +1134,476 @@
       background: #f8fafc;
       color: #0f172a;
     }
+
+    /* Giao dịch Thu / Chi & Biểu đồ tròn */
+    .money-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tx-income {
+      color: var(--green-text);
+    }
+
+    .tx-expense {
+      color: var(--red-text);
+    }
+
+    .pie-summary-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pie-summary-box {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+    }
+
+    .pie-layout {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .pie-svg-wrap {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pie-legend {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pie-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .pie-legend-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pie-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .pie-name {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Tracker chuỗi tập 28 ngày */
+    .streak-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .streak-stat-box {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .streak-stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .streak-stat-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .streak-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 4px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .streak-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .streak-cell {
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .streak-cell.done {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .streak-cell.missed {
+      background: #fee2e2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
+    .streak-cell.rest {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .streak-cell.today-due {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+
+    .streak-cell.upcoming {
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      opacity: 0.55;
+      font-weight: 500;
+    }
+
+    .streak-legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .streak-nudge {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .streak-nudge.warn {
+      background: var(--amber-bg);
+      border-color: #fcd34d;
+      color: var(--amber-text);
+    }
+
+    .streak-nudge.danger {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    .streak-nudge.good {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+
+    /* Khu vực Hũ tiết kiệm riêng biệt & cơ chế khóa */
+    .savings-section {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .savings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .jar-lock-badge {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lock-notice-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .withdraw-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    .input:disabled,
+    .select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Tab 5: Nothing (Chống lướt vô thức bằng Shuffle) */
+    .nothing-lock-box {
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .nothing-lock-task {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    .nothing-result-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 14px;
+      text-align: center;
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+    }
+
+    .nothing-cat-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+
+    .nothing-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 6px;
+      background: #ffffff;
+    }
+
+    .nothing-item.done .nothing-item-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .sidebar-brand {
+      display: none;
+    }
+
+    /* Giao diện ngang dành cho Laptop / Mac (giữ nguyên dọc trên điện thoại) */
+    @media (min-width: 900px) {
+      body {
+        padding-bottom: 24px;
+      }
+
+      .app-shell {
+        max-width: none;
+        padding-left: 210px;
+      }
+
+      .topbar {
+        padding: 12px 28px;
+      }
+
+      .topbar-title {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .bottom-nav {
+        top: 0;
+        bottom: 0;
+        left: 0;
+        right: auto;
+        width: 210px;
+        border-top: none;
+        border-right: 1px solid var(--border);
+        padding: 16px 12px;
+        z-index: 35;
+      }
+
+      .bottom-nav-inner {
+        max-width: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .sidebar-brand {
+        display: block;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        padding: 2px 10px 16px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-btn {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+      }
+
+      .nav-btn:hover {
+        background: var(--surface-alt);
+      }
+
+      .nav-btn.active {
+        background: var(--surface-alt);
+        color: var(--primary);
+      }
+
+      .view {
+        padding: 22px 28px;
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+
+      /* Tab 1: Đồng hồ trái - Lịch phải */
+      #view-calendar.active {
+        display: grid;
+        grid-template-columns: 350px 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      #view-calendar .cal-day {
+        height: 54px;
+      }
+
+      /* Tab 2: Bước mồi trái - Lịch tập phải */
+      .unified-workout {
+        display: grid;
+        grid-template-columns: 360px 1fr;
+      }
+
+      .unified-workout .flow-connector {
+        grid-column: 1 / -1;
+        order: -1;
+        border-top: none;
+      }
+
+      .unified-workout .workout-part:first-of-type {
+        border-right: 1px solid var(--border);
+      }
+
+      /* Tab 3: Thêm việc trái - Danh sách phải */
+      #view-tasks.active {
+        display: grid;
+        grid-template-columns: 350px 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      /* Tab 4: Tài chính trái - Biểu đồ & Lịch sử phải */
+      .money-desktop-grid {
+        display: grid;
+        grid-template-columns: 1fr 390px;
+        gap: 20px;
+        align-items: start;
+      }
+
+      #money-subtab-whatif .card {
+        max-width: 680px;
+      }
+
+      /* Tab 5: Shuffle trái - Kho gợi ý phải */
+      #view-nothing.active {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      /* Modal căn giữa gọn gàng trên màn hình lớn */
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+
+      .modal-sheet {
+        border-radius: 16px;
+        max-width: 440px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1076,7 +1622,7 @@
           </svg>
           <span>Tối</span>
         </button>
-        <button class="btn btn-sm" onclick="openBackupModal()">Sao lưu</button>
+        <button class="btn btn-sm" onclick="openBackupModal()"><span id="topbarSyncDot" class="sync-dot" style="display:none;"></span><span>Sao lưu</span></button>
       </div>
     </header>
 
@@ -1135,6 +1681,9 @@
 
     <!-- TAB 2: TẬP LUYỆN -->
     <section id="view-workout" class="view">
+      <!-- Tracker chuỗi tập 28 ngày -->
+      <div id="workoutStreakCard" class="card"></div>
+
       <div class="unified-workout">
         <!-- Phần 1: Mục tiêu tuần & Lộ trình bước mồi -->
         <div class="workout-part">
@@ -1212,11 +1761,13 @@
         <button class="btn btn-primary" style="width:100%;" onclick="addTask()">+ Thêm việc</button>
       </div>
 
-      <!-- Lọc theo Tag -->
-      <div id="taskFilterBar" class="tag-bar"></div>
+      <div class="tasks-right-col">
+        <!-- Lọc theo Tag -->
+        <div id="taskFilterBar" class="tag-bar"></div>
 
-      <!-- Danh sách công việc -->
-      <div id="tasksListContainer"></div>
+        <!-- Danh sách công việc -->
+        <div id="tasksListContainer"></div>
+      </div>
     </section>
 
     <!-- TAB 4: HŨ TIỀN -->
@@ -1228,26 +1779,60 @@
 
       <!-- Tab con A: Các hũ -->
       <div id="money-subtab-jars">
-        <div class="card" style="padding:12px;">
-          <div style="display:flex; align-items:center; justify-content:space-between;">
-            <div>
-              <div style="font-size:11px; color:var(--text-muted);">Tổng số dư các hũ</div>
-              <div id="totalJarsBalance" style="font-size:20px; font-weight:800;">0đ</div>
+        <div class="money-desktop-grid">
+          <div class="money-jars-left">
+            <div class="card" style="padding:12px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:11px; color:var(--text-muted);">Tổng số dư dùng được</div>
+                  <div id="totalJarsBalance" style="font-size:20px; font-weight:800;">0đ</div>
+                </div>
+                <div class="money-actions">
+                  <button class="btn btn-sm" onclick="openAddJarModal()">+ Hũ</button>
+                  <button class="btn btn-sm btn-green" onclick="openIncomeModal()">+ Thu</button>
+                  <button class="btn btn-sm btn-primary" onclick="openExpenseModal()">+ Chi</button>
+                </div>
+              </div>
             </div>
-            <div style="display:flex; gap:6px;">
-              <button class="btn btn-sm" onclick="openAddJarModal()">+ Hũ</button>
-              <button class="btn btn-sm btn-primary" onclick="openExpenseModal()">+ Chi tiêu</button>
+
+            <div id="jarsGrid" class="jars-grid"></div>
+
+            <!-- Khu vực Hũ tiết kiệm tách riêng & che số -->
+            <div id="savingsSection" class="savings-section" style="display:none;"></div>
+          </div>
+
+          <div class="money-jars-right">
+            <!-- Biểu đồ tròn tổng quan chi tiêu -->
+            <div id="expensePieCard" class="card">
+              <div class="section-header">
+                <span class="section-title">Tổng quan chi tiêu</span>
+                <div style="display:flex; gap:4px;">
+                  <button id="pieBtnMonth" class="btn btn-xs btn-primary" onclick="setPieFilter('month')">Tháng này</button>
+                  <button id="pieBtnAll" class="btn btn-xs" onclick="setPieFilter('all')">Tất cả</button>
+                </div>
+              </div>
+
+              <div class="pie-summary-strip">
+                <div class="pie-summary-box">
+                  <div style="color:var(--text-muted);">Tổng thu</div>
+                  <div id="pieTotalIncome" class="tx-income" style="font-size:14px; font-weight:800; margin-top:2px;">+0đ</div>
+                </div>
+                <div class="pie-summary-box">
+                  <div style="color:var(--text-muted);">Tổng chi</div>
+                  <div id="pieTotalExpense" class="tx-expense" style="font-size:14px; font-weight:800; margin-top:2px;">-0đ</div>
+                </div>
+              </div>
+
+              <div id="expensePieContent" class="pie-layout"></div>
+            </div>
+
+            <div class="card">
+              <div class="section-header">
+                <span class="section-title">Lịch sử thu chi gần đây</span>
+              </div>
+              <div id="recentExpensesList"></div>
             </div>
           </div>
-        </div>
-
-        <div id="jarsGrid" class="jars-grid"></div>
-
-        <div class="card">
-          <div class="section-header">
-            <span class="section-title">Lịch sử chi gần đây</span>
-          </div>
-          <div id="recentExpensesList"></div>
         </div>
       </div>
 
@@ -1284,11 +1869,47 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 5: NOTHING -->
+    <section id="view-nothing" class="view">
+      <!-- Cột trái: Khóa theo Task & Nút Shuffle -->
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Nothing</span>
+          <span style="font-size:11px; color:var(--text-muted); font-weight:600;">Làm gì khi chán?</span>
+        </div>
+
+        <div id="nothingFilterBar" class="tag-bar"></div>
+        <div id="nothingStage"></div>
+      </div>
+
+      <!-- Cột phải: Kho gợi ý tự thêm -->
+      <div class="card">
+        <div class="section-header">
+          <span class="section-title">Kho gợi ý của bạn</span>
+          <span id="nothingCountText" style="font-size:11px; color:var(--text-muted); font-weight:600;">0 mục</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 115px 1fr auto; gap:6px; margin-bottom:10px;">
+          <select id="nothingNewCat" class="select" style="padding:7px 8px; font-size:12px;">
+            <option value="movie">Phim</option>
+            <option value="book">Sách</option>
+            <option value="useful">Việc có ích</option>
+            <option value="refresh">Đổi gió</option>
+          </select>
+          <input id="nothingNewTitle" class="input" type="text" placeholder="Tên phim, sách hoặc việc muốn làm..." />
+          <button class="btn btn-primary" onclick="addNothingItem()">+</button>
+        </div>
+
+        <div id="nothingItemsList"></div>
+      </div>
+    </section>
   </div>
 
   <!-- Thanh điều hướng đáy (Icon nét mảnh tối giản) -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
+      <div class="sidebar-brand">PLAIN</div>
       <button class="nav-btn active" data-view="calendar" onclick="switchView('calendar')">
         <span class="nav-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
@@ -1325,7 +1946,20 @@
             <line x1="6" y1="13" x2="18" y2="13"></line>
           </svg>
         </span>
-        <span>Hũ tiền</span>
+        <span>Tài chính</span>
+      </button>
+      <button class="nav-btn" data-view="nothing" onclick="switchView('nothing')">
+        <span class="nav-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+            <circle cx="9" cy="9" r="1" fill="currentColor"></circle>
+            <circle cx="15" cy="9" r="1" fill="currentColor"></circle>
+            <circle cx="12" cy="12" r="1" fill="currentColor"></circle>
+            <circle cx="9" cy="15" r="1" fill="currentColor"></circle>
+            <circle cx="15" cy="15" r="1" fill="currentColor"></circle>
+          </svg>
+        </span>
+        <span>Nothing</span>
       </button>
     </div>
   </nav>
@@ -1472,6 +2106,29 @@
     </div>
   </div>
 
+  <!-- MODAL: Ghi khoản thu nhập vào hũ -->
+  <div id="incomeModal" class="modal-backdrop" onclick="backdropClose(event, 'incomeModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>Ghi khoản thu / Nạp tiền</strong>
+        <button class="btn btn-xs" onclick="closeModal('incomeModal')">Đóng</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Số tiền thu vào (đ)</label>
+        <input id="incAmount" class="input" type="text" inputmode="numeric" placeholder="VD: 500.000" oninput="formatCurrencyInput(this)" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Cộng vào hũ</label>
+        <select id="incJarSelect" class="select"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Nguồn thu / Ghi chú</label>
+        <input id="incNote" class="input" type="text" placeholder="VD: Lương, Job phụ, Thưởng..." />
+      </div>
+      <button class="btn btn-green" style="width:100%;" onclick="submitIncome()">Lưu khoản thu</button>
+    </div>
+  </div>
+
   <!-- MODAL: Thêm / Sửa Hũ -->
   <div id="jarEditModal" class="modal-backdrop" onclick="backdropClose(event, 'jarEditModal')">
     <div class="modal-sheet">
@@ -1480,6 +2137,22 @@
         <button class="btn btn-xs" onclick="closeModal('jarEditModal')">Đóng</button>
       </div>
       <input type="hidden" id="editJarId" />
+
+      <div id="jarLockNotice" class="lock-notice-box" style="display:none;">
+        <div>
+          <strong style="display:block;">Hũ tiết kiệm đang khóa</strong>
+          <span style="font-size:11px; color:var(--text-muted);">Mở khóa để sửa số dư hoặc rút tiền sang hũ khác.</span>
+        </div>
+        <button type="button" class="btn btn-xs btn-primary" onclick="unlockJarEdit()">Mở khóa</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Loại hũ</label>
+        <select id="editJarType" class="select">
+          <option value="spend">Dùng được (Chi tiêu hàng ngày)</option>
+          <option value="savings">Tiết kiệm (Che số &amp; Khóa chi)</option>
+        </select>
+      </div>
       <div class="form-group">
         <label class="form-label">Tên hũ</label>
         <input id="editJarName" class="input" type="text" placeholder="VD: Ăn uống" />
@@ -1496,9 +2169,27 @@
         <label class="form-label">Màu hũ (chọn sẵn hoặc tự phối màu)</label>
         <div id="jarColorSwatches" class="color-swatches"></div>
       </div>
+
+      <!-- Khu vực rút tiền tiết kiệm sang hũ dùng được (chỉ hiện khi mở khóa hũ tiết kiệm) -->
+      <div id="savingsWithdrawBox" class="withdraw-box" style="display:none;">
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Rút tiền sang hũ dùng được</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-bottom:6px;">
+          <input id="withdrawAmount" class="input" type="text" inputmode="numeric" placeholder="Số tiền rút" oninput="formatCurrencyInput(this)" />
+          <select id="withdrawTargetJar" class="select"></select>
+        </div>
+        <button id="requestWithdrawBtn" type="button" class="btn btn-sm" style="width:100%;" onclick="requestSavingsWithdraw()">Rút tiền sang hũ này</button>
+        <div id="withdrawConfirmBox" class="alert-box" style="display:none; margin-top:8px; margin-bottom:0;">
+          <div id="withdrawConfirmText" style="font-weight:700; margin-bottom:6px;"></div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-xs" style="flex:1;" onclick="cancelSavingsWithdraw()">Hủy</button>
+            <button type="button" class="btn btn-xs btn-red" style="flex:1;" onclick="confirmSavingsWithdraw()">Xác nhận rút</button>
+          </div>
+        </div>
+      </div>
+
       <div style="display:flex; gap:8px;">
         <button id="deleteJarBtn" class="btn btn-red" onclick="deleteJar()">Xóa hũ</button>
-        <button class="btn btn-primary" style="flex:1;" onclick="saveJarEdit()">Lưu hũ</button>
+        <button id="saveJarBtn" class="btn btn-primary" style="flex:1;" onclick="saveJarEdit()">Lưu hũ</button>
       </div>
     </div>
   </div>
@@ -1510,6 +2201,42 @@
         <strong>Sao lưu &amp; Cài đặt App</strong>
         <button class="btn btn-xs" onclick="closeModal('backupModal')">Đóng</button>
       </div>
+
+      <!-- Đồng bộ tự động nhiều thiết bị qua GitHub Secret Gist -->
+      <div class="sync-box">
+        <div style="font-size:13px; font-weight:700; margin-bottom:6px;">Đồng bộ GitHub (Nhiều thiết bị)</div>
+        <div class="sync-status-row">
+          <div style="display:flex; align-items:center; gap:7px; min-width:0;">
+            <span id="modalSyncDot" class="sync-dot"></span>
+            <span id="syncStatusText" style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">Chưa kết nối</span>
+          </div>
+          <span id="syncLastTime" style="font-size:11px; color:var(--text-muted); white-space:nowrap;"></span>
+        </div>
+
+        <div id="syncDisconnectedPanel">
+          <div class="form-group" style="margin-bottom:8px;">
+            <label class="form-label">Mã GitHub Token (Classic — quyền gist)</label>
+            <input id="ghSyncTokenInput" class="input" type="password" placeholder="Dán mã ghp_... vào đây" autocomplete="off" />
+          </div>
+          <button id="ghConnectBtn" class="btn btn-primary" style="width:100%;" onclick="connectGithubSync()">Kết nối &amp; Tự động đồng bộ</button>
+          <p style="font-size:11px; color:var(--text-muted); margin-top:6px;">
+            Dán cùng 1 mã này lên tất cả điện thoại, tablet, PC và Mac — app tự tìm đúng file bí mật (Secret Gist) trên GitHub của bạn để đồng bộ 2 chiều.
+          </p>
+        </div>
+
+        <div id="syncConnectedPanel" style="display:none;">
+          <button id="ghSyncNowBtn" class="btn btn-primary" style="width:100%;" onclick="syncWithGithub('manual')">↻ Đồng bộ ngay</button>
+          <div class="sync-actions-grid">
+            <button class="btn btn-xs" onclick="syncWithGithub('pull')">↓ Kéo từ Cloud</button>
+            <button class="btn btn-xs" onclick="syncWithGithub('push')">↑ Đẩy lên Cloud</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+            <span id="syncGistInfo" style="font-size:10px; color:var(--text-muted);"></span>
+            <button class="btn btn-xs" style="color:var(--red-text);" onclick="disconnectGithubSync()">Ngắt kết nối</button>
+          </div>
+        </div>
+      </div>
+
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
         Dữ liệu lưu 100% offline trên trình duyệt máy này. Bạn có thể xuất file JSON để chuyển sang thiết bị khác.
       </p>
@@ -1540,6 +2267,9 @@
   <script>
     // Khóa lưu trữ LocalStorage (giữ nguyên tương thích với dữ liệu cũ)
     const STORAGE_KEY = 'lifeos_v5_data';
+    const SYNC_CONFIG_KEY = 'plain_gh_sync_config';
+    const SYNC_GIST_FILENAME = 'plain-app-sync.json';
+    const SYNC_GIST_DESC = 'PLAIN App Sync Data';
     const SOLID_COLORS = ['#10b981', '#3b82f6', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#64748b'];
 
     // Lộ trình 5 cấp bước mồi theo phương pháp Tiny Habits
@@ -1559,6 +2289,7 @@
     function getDefaultData() {
       const today = getTodayStr();
       return {
+        _updatedAt: 0,
         darkMode: false,
         schedule: {
           morningEnabled: true,
@@ -1570,6 +2301,8 @@
           workoutDays: [1, 3, 5, 6]
         },
         weeklyTarget: 4,
+        trackerStartDate: today,
+        bestWorkoutStreak: 0,
         habit: {
           level: 1,
           streak: 0,
@@ -1592,16 +2325,23 @@
           { id: 'tk2', title: 'Soạn đồ tập cho sáng mai', tagId: 't2', prio: 'low', deadline: today, done: false }
         ],
         jars: [
-          { id: 'j1', name: 'Ăn uống', balance: 1200000, limit: 1500000, color: '#10b981' },
-          { id: 'j2', name: 'Thể thao', balance: 500000, limit: 600000, color: '#3b82f6' },
-          { id: 'j3', name: 'Mua sắm', balance: 1800000, limit: 2500000, color: '#f59e0b' },
-          { id: 'j4', name: 'Xăng & Gửi xe', balance: 350000, limit: 500000, color: '#06b6d4' },
-          { id: 'j5', name: 'Dự phòng', balance: 3000000, limit: 3000000, color: '#8b5cf6' }
+          { id: 'j1', name: 'Ăn uống', balance: 1200000, limit: 1500000, color: '#10b981', type: 'spend' },
+          { id: 'j2', name: 'Thể thao', balance: 500000, limit: 600000, color: '#3b82f6', type: 'spend' },
+          { id: 'j3', name: 'Mua sắm', balance: 1800000, limit: 2500000, color: '#f59e0b', type: 'spend' },
+          { id: 'j4', name: 'Xăng & Gửi xe', balance: 350000, limit: 500000, color: '#06b6d4', type: 'spend' },
+          { id: 'j5', name: 'Dự phòng', balance: 3000000, limit: 3000000, color: '#8b5cf6', type: 'savings' }
         ],
         expenses: [],
         whatIfItems: [
           { id: 'w1', name: 'DJI Osmo Action 6 (Standard)', price: 7800000, checked: false },
           { id: 'w2', name: 'Phụ kiện ngàm gắn xe & thẻ nhớ', price: 700000, checked: false }
+        ],
+        nothingItems: [
+          { id: 'n1', cat: 'movie', title: 'Xem 1 bộ phim trong danh sách muốn xem', done: false },
+          { id: 'n2', cat: 'book', title: 'Đọc 10 trang sách đang đọc dở', done: false },
+          { id: 'n3', cat: 'useful', title: 'Giãn cơ cổ vai gáy & lưng 10 phút', done: false },
+          { id: 'n4', cat: 'useful', title: 'Xóa 20 ảnh chụp màn hình rác trong máy', done: false },
+          { id: 'n5', cat: 'refresh', title: 'Đi bộ 15 phút quanh khu nhà không cầm điện thoại', done: false }
         ]
       };
     }
@@ -1616,6 +2356,13 @@
     let selectedNewTagColor = SOLID_COLORS[0];
     let selectedJarColor = SOLID_COLORS[0];
     let textModalAction = '';
+    let pieFilterMode = 'month';
+    let showSavingsAmounts = false;
+    let isJarEditUnlocked = true;
+    let pendingSavingsWithdraw = null;
+    let nothingFilterCat = 'all';
+    let nothingCurrentItem = null;
+    let nothingShuffleCount = 0;
 
     function loadData() {
       try {
@@ -1628,15 +2375,31 @@
         if (parsed.schedule && !parsed.schedule.morningTime && parsed.schedule.wakeTime) {
           merged.schedule.morningTime = parsed.schedule.wakeTime;
         }
+        if (!merged.trackerStartDate) {
+          const logDates = (merged.workoutLogs || []).map(w => w.date).filter(Boolean).sort();
+          merged.trackerStartDate = logDates.length ? logDates[0] : getTodayStr();
+        }
+        if (typeof merged.bestWorkoutStreak !== 'number') {
+          merged.bestWorkoutStreak = 0;
+        }
+        if (!Array.isArray(merged.nothingItems)) {
+          merged.nothingItems = def.nothingItems;
+        }
         return merged;
       } catch (e) {
         return getDefaultData();
       }
     }
 
-    function saveData() {
+    function saveData(options = {}) {
       try {
+        if (!options.fromRemote) {
+          appData._updatedAt = Date.now();
+        }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        if (!options.fromRemote) {
+          scheduleGithubPush();
+        }
       } catch (e) {
         showToast('Không thể lưu vào bộ nhớ trình duyệt.');
       }
@@ -1693,6 +2456,8 @@
         renderTasksTab();
       } else if (viewName === 'money') {
         renderMoneyTab();
+      } else if (viewName === 'nothing') {
+        renderNothingTab();
       }
     }
 
@@ -1711,6 +2476,7 @@
     function openBackupModal() {
       const previewCanvas = document.getElementById('pwaIconPreview');
       if (previewCanvas) drawPwaIconCanvas(previewCanvas, 48);
+      renderSyncModalUI();
       openModal('backupModal');
     }
 
@@ -2158,7 +2924,13 @@
           content += `<div style="font-size:12px; margin-bottom:6px;"><strong style="color:var(--blue-text);">▬ Công việc:</strong> ${tasks.map(t => (t.done ? '✓ ' : '') + escapeHtml(t.title)).join(', ')}</div>`;
         }
         if (exps.length) {
-          content += `<div style="font-size:12px;"><strong style="color:var(--amber-text);">● Chi tiêu:</strong> ${exps.map(e => `${escapeHtml(e.note || 'Chi')} (-${formatVND(e.amount)}đ)`).join(', ')}</div>`;
+          const txText = exps.map(e => {
+            const isInc = e.type === 'income';
+            const sign = isInc ? '+' : '-';
+            const fallback = isInc ? 'Thu' : 'Chi';
+            return `${escapeHtml(e.note || fallback)} (${sign}${formatVND(e.amount)}đ)`;
+          }).join(', ');
+          content += `<div style="font-size:12px;"><strong style="color:var(--amber-text);">● Thu chi:</strong> ${txText}</div>`;
         }
       }
       drawer.innerHTML = content;
@@ -2167,21 +2939,24 @@
     // ================= TAB 2: TẬP LUYỆN & BƯỚC MỒI =================
     function checkHabitReset() {
       const today = getTodayStr();
+      let changed = false;
       if (appData.habit.checkedDate !== today) {
         appData.habit.checkedToday = [false, false, false];
         appData.habit.checkedDate = today;
+        changed = true;
       }
       if (appData.habit.lastCompletedDate) {
         const last = new Date(appData.habit.lastCompletedDate + 'T00:00:00');
         const now = new Date(today + 'T00:00:00');
         const diffDays = Math.round((now - last) / 86400000);
-        if (diffDays > 1) {
+        if (diffDays > 1 && (appData.habit.level !== 1 || appData.habit.streak !== 0 || appData.habit.customSteps !== null)) {
           appData.habit.level = 1;
           appData.habit.streak = 0;
           appData.habit.customSteps = null;
+          changed = true;
         }
       }
-      saveData();
+      if (changed) saveData();
     }
 
     function getCurrentMicroSteps() {
@@ -2206,8 +2981,175 @@
       return uniqueDates.size;
     }
 
+    function formatLocalDateStr(dateObj) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+    }
+
+    function renderWorkoutStreakTracker() {
+      const container = document.getElementById('workoutStreakCard');
+      if (!container) return;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayStr = formatLocalDateStr(today);
+      const workoutDates = new Set(appData.workoutLogs.map(w => w.date));
+      const scheduledDays = appData.schedule.workoutDays.length ? appData.schedule.workoutDays : [1, 3, 5];
+
+      const logDatesSorted = Array.from(workoutDates).sort();
+      const startDateStr = logDatesSorted.length && logDatesSorted[0] < appData.trackerStartDate
+        ? logDatesSorted[0]
+        : (appData.trackerStartDate || todayStr);
+
+      // Tính chuỗi hiện tại theo đúng các ngày có lịch tập
+      let currentStreak = 0;
+      let lastScheduledMissed = false;
+      let checkedPrevScheduled = false;
+
+      for (let i = 0; i < 180; i++) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const dStr = formatLocalDateStr(d);
+        const dayIdx = d.getDay() === 0 ? 7 : d.getDay();
+        const isSched = scheduledDays.includes(dayIdx);
+        const isDone = workoutDates.has(dStr);
+
+        if (i === 0) {
+          if (isDone) currentStreak++;
+          continue;
+        }
+        if (dStr < startDateStr) break;
+
+        if (isDone) {
+          currentStreak++;
+          if (isSched && !checkedPrevScheduled) checkedPrevScheduled = true;
+        } else if (isSched) {
+          if (!checkedPrevScheduled) {
+            lastScheduledMissed = true;
+            checkedPrevScheduled = true;
+          }
+          break;
+        }
+      }
+
+      // Cập nhật kỷ lục chuỗi dài nhất
+      if (currentStreak > (appData.bestWorkoutStreak || 0)) {
+        appData.bestWorkoutStreak = currentStreak;
+        saveData();
+      }
+      const bestStreak = Math.max(appData.bestWorkoutStreak || 0, currentStreak);
+
+      // Đếm số buổi bị gãy trong tháng này
+      let missedThisMonth = 0;
+      const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+      for (let d = new Date(monthStart); d < today; d.setDate(d.getDate() + 1)) {
+        const dStr = formatLocalDateStr(d);
+        if (dStr < startDateStr) continue;
+        const dayIdx = d.getDay() === 0 ? 7 : d.getDay();
+        if (scheduledDays.includes(dayIdx) && !workoutDates.has(dStr)) {
+          missedThisMonth++;
+        }
+      }
+
+      // Lưới 28 ngày (4 tuần gần nhất theo cột T2 -> CN)
+      const todayIdx = today.getDay() === 0 ? 7 : today.getDay();
+      const currentMonday = new Date(today);
+      currentMonday.setDate(today.getDate() - (todayIdx - 1));
+      const gridStart = new Date(currentMonday);
+      gridStart.setDate(currentMonday.getDate() - 21);
+
+      let cellsHtml = '';
+      for (let i = 0; i < 28; i++) {
+        const d = new Date(gridStart);
+        d.setDate(gridStart.getDate() + i);
+        const dStr = formatLocalDateStr(d);
+        const dayIdx = d.getDay() === 0 ? 7 : d.getDay();
+        const isSched = scheduledDays.includes(dayIdx);
+        const isDone = workoutDates.has(dStr);
+        const dayNum = d.getDate();
+
+        let cls = 'rest';
+        let title = `${dayNum}/${d.getMonth() + 1} • Ngày nghỉ`;
+        if (dStr > todayStr) {
+          cls = 'upcoming';
+          title = `${dayNum}/${d.getMonth() + 1} • Sắp tới`;
+        } else if (isDone) {
+          cls = 'done';
+          title = `${dayNum}/${d.getMonth() + 1} • Đã tập`;
+        } else if (dStr === todayStr) {
+          cls = isSched ? 'today-due' : 'rest';
+          title = isSched ? 'Hôm nay có lịch tập' : 'Hôm nay nghỉ theo lịch';
+        } else if (isSched && dStr >= startDateStr) {
+          cls = 'missed';
+          title = `${dayNum}/${d.getMonth() + 1} • Bị gãy lịch tập`;
+        }
+
+        cellsHtml += `<div class="streak-cell ${cls}" title="${title}">${dayNum}</div>`;
+      }
+
+      // Thông điệp nhắc giữ chuỗi
+      const isTodaySched = scheduledDays.includes(todayIdx);
+      const isTodayDone = workoutDates.has(todayStr);
+      let nudgeClass = '';
+      let nudgeText = '';
+
+      if (isTodayDone) {
+        nudgeClass = 'good';
+        nudgeText = `Tuyệt vời! Bạn đã giữ vững chuỗi ${currentStreak} buổi hôm nay.`;
+      } else if (isTodaySched) {
+        if (currentStreak > 0) {
+          nudgeClass = 'warn';
+          nudgeText = `Hôm nay có lịch tập — Đừng để đứt chuỗi ${currentStreak} buổi nhé!`;
+        } else if (lastScheduledMissed) {
+          nudgeClass = 'danger';
+          nudgeText = 'Buổi trước bị gãy — Quy tắc vàng: Không bỏ 2 buổi liên tiếp!';
+        } else {
+          nudgeClass = 'warn';
+          nudgeText = 'Hôm nay có lịch tập — Hoàn thành để mở chuỗi ngày đầu tiên!';
+        }
+      } else {
+        if (lastScheduledMissed) {
+          nudgeClass = 'danger';
+          nudgeText = 'Buổi trước bị gãy — Nghỉ hồi phục hôm nay, quay lại ngay buổi tới nhé!';
+        } else {
+          nudgeText = `Hôm nay là ngày nghỉ theo lịch — Chuỗi ${currentStreak} buổi vẫn an toàn.`;
+        }
+      }
+
+      container.innerHTML = `
+        <div class="section-header" style="margin-bottom:8px;">
+          <span class="section-title">Chuỗi tập luyện (4 tuần)</span>
+          <span style="font-size:11px; color:var(--text-muted); font-weight:600;">Theo lịch đã cài</span>
+        </div>
+        <div class="streak-stats">
+          <div class="streak-stat-box">
+            <div class="streak-stat-val" style="color:var(--green-text);">${currentStreak}</div>
+            <div class="streak-stat-lbl">Chuỗi hiện tại</div>
+          </div>
+          <div class="streak-stat-box">
+            <div class="streak-stat-val">${bestStreak}</div>
+            <div class="streak-stat-lbl">Kỷ lục</div>
+          </div>
+          <div class="streak-stat-box">
+            <div class="streak-stat-val" style="color:${missedThisMonth > 0 ? 'var(--red-text)' : 'var(--text)'};">${missedThisMonth}</div>
+            <div class="streak-stat-lbl">Gãy tháng này</div>
+          </div>
+        </div>
+        <div class="streak-weekdays">
+          <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
+        </div>
+        <div class="streak-grid">${cellsHtml}</div>
+        <div class="streak-legend">
+          <span class="legend-item"><span class="dot-green"></span>Đã tập</span>
+          <span class="legend-item"><span style="width:7px; height:7px; border-radius:2px; background:#ef4444; display:inline-block;"></span>Bị gãy</span>
+          <span class="legend-item"><span style="width:7px; height:7px; border-radius:2px; background:var(--border); display:inline-block;"></span>Ngày nghỉ</span>
+        </div>
+        <div class="streak-nudge ${nudgeClass}">${nudgeText}</div>
+      `;
+    }
+
     function renderWorkoutTab() {
       checkHabitReset();
+      renderWorkoutStreakTracker();
       const lvlObj = HABIT_ROADMAP.find(h => h.level === appData.habit.level) || HABIT_ROADMAP[0];
       const weeklyDone = getWeeklyWorkoutCount();
 
@@ -2760,6 +3702,23 @@
     }
 
     // ================= TAB 4: HŨ TIỀN & DỰ ĐOÁN CHI =================
+    function isSavingsJar(jar) {
+      return jar && jar.type === 'savings';
+    }
+
+    function getSpendJars() {
+      return appData.jars.filter(j => !isSavingsJar(j));
+    }
+
+    function getSavingsJars() {
+      return appData.jars.filter(j => isSavingsJar(j));
+    }
+
+    function toggleSavingsVisibility() {
+      showSavingsAmounts = !showSavingsAmounts;
+      renderMoneyTab();
+    }
+
     function switchMoneySubtab(tab) {
       document.getElementById('subtab-jars-btn').classList.toggle('active', tab === 'jars');
       document.getElementById('subtab-whatif-btn').classList.toggle('active', tab === 'whatif');
@@ -2768,13 +3727,13 @@
       if (tab === 'whatif') renderWhatIf();
     }
 
-    function buildNormalJarSVG(jar) {
+    function buildNormalJarSVG(jar, masked) {
       const ratio = jar.limit > 0 ? Math.max(0, Math.min(1, jar.balance / jar.limit)) : 0;
       const maxFillHeight = 46;
-      const fillHeight = Math.round(maxFillHeight * ratio);
+      const fillHeight = masked ? 0 : Math.round(maxFillHeight * ratio);
       const fillY = 66 - fillHeight;
       const fillColor = ratio <= 0.15 ? '#ef4444' : jar.color;
-      const clipId = 'jarClip_' + jar.id;
+      const clipId = 'jarClip_' + jar.id + (masked ? '_m' : '');
 
       return `
         <svg width="56" height="68" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -2786,48 +3745,241 @@
           <rect x="19" y="5" width="26" height="7" rx="3" fill="#94a3b8" />
           <rect x="21" y="13" width="22" height="3" rx="1.5" fill="#cbd5e1" />
           <rect x="13" y="18" width="38" height="50" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-          <g clip-path="url(#${clipId})">
-            <rect x="13" y="${fillY}" width="38" height="${fillHeight + 2}" fill="${fillColor}" />
-          </g>
-          <line x1="17" y1="32" x2="21" y2="32" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" />
-          <line x1="17" y1="44" x2="22" y2="44" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" />
-          <line x1="17" y1="56" x2="21" y2="56" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" />
+          ${masked
+            ? `<rect x="25" y="42" width="14" height="11" rx="2.5" stroke="#94a3b8" stroke-width="2" fill="none" />
+               <path d="M28 42V38a4 4 0 0 1 8 0v4" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" fill="none" />`
+            : `<g clip-path="url(#${clipId})">
+                 <rect x="13" y="${fillY}" width="38" height="${fillHeight + 2}" fill="${fillColor}" />
+               </g>
+               <line x1="17" y1="32" x2="21" y2="32" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" />
+               <line x1="17" y1="44" x2="22" y2="44" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" />
+               <line x1="17" y1="56" x2="21" y2="56" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round" />`}
         </svg>
       `;
     }
 
     function renderMoneyTab() {
-      const total = appData.jars.reduce((acc, j) => acc + (Number(j.balance) || 0), 0);
-      document.getElementById('totalJarsBalance').textContent = `${formatVND(total)}đ`;
+      const spendJars = getSpendJars();
+      const savingsJars = getSavingsJars();
+
+      const totalSpend = spendJars.reduce((acc, j) => acc + (Number(j.balance) || 0), 0);
+      document.getElementById('totalJarsBalance').textContent = `${formatVND(totalSpend)}đ`;
 
       const grid = document.getElementById('jarsGrid');
-      grid.innerHTML = appData.jars.map(jar => `
-        <div class="jar-card">
-          <button class="jar-edit-btn" onclick="openEditJarModal('${jar.id}')">✎</button>
-          ${buildNormalJarSVG(jar)}
-          <div class="jar-name">${escapeHtml(jar.name)}</div>
-          <div class="jar-amount">${formatVND(jar.balance)}đ</div>
-          <div class="jar-limit">/ ${formatVND(jar.limit)}đ</div>
-        </div>
-      `).join('');
+      grid.innerHTML = spendJars.length
+        ? spendJars.map(jar => `
+            <div class="jar-card">
+              <button class="jar-edit-btn" onclick="openEditJarModal('${jar.id}')">✎</button>
+              ${buildNormalJarSVG(jar, false)}
+              <div class="jar-name">${escapeHtml(jar.name)}</div>
+              <div class="jar-amount">${formatVND(jar.balance)}đ</div>
+              <div class="jar-limit">/ ${formatVND(jar.limit)}đ</div>
+            </div>
+          `).join('')
+        : `<div class="card" style="grid-column:1/-1; text-align:center; font-size:12px; color:var(--text-muted); margin-bottom:0;">Chưa có hũ dùng được nào.</div>`;
+
+      const savSec = document.getElementById('savingsSection');
+      if (!savingsJars.length) {
+        savSec.style.display = 'none';
+      } else {
+        savSec.style.display = 'block';
+        const totalSavings = savingsJars.reduce((acc, j) => acc + (Number(j.balance) || 0), 0);
+        const masked = !showSavingsAmounts;
+        const eyeIconHtml = masked
+          ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>Hiện số</span>`
+          : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg><span>Ẩn số</span>`;
+        savSec.innerHTML = `
+          <div class="savings-head">
+            <div>
+              <div style="font-size:13px; font-weight:700;">Hũ tiết kiệm</div>
+              <div style="font-size:11px; color:var(--text-muted);">
+                Khóa chi tiêu • Tổng: <strong>${masked ? '••••••' : formatVND(totalSavings) + 'đ'}</strong>
+              </div>
+            </div>
+            <button class="btn btn-xs" onclick="toggleSavingsVisibility()">
+              ${eyeIconHtml}
+            </button>
+          </div>
+          <div class="jars-grid" style="margin-bottom:0;">
+            ${savingsJars.map(jar => `
+              <div class="jar-card">
+                <span class="jar-lock-badge" title="Đang khóa chi tiêu">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                  </svg>
+                </span>
+                <button class="jar-edit-btn" onclick="openEditJarModal('${jar.id}')">✎</button>
+                ${buildNormalJarSVG(jar, masked)}
+                <div class="jar-name">${escapeHtml(jar.name)}</div>
+                <div class="jar-amount">${masked ? '••••••' : formatVND(jar.balance) + 'đ'}</div>
+                <div class="jar-limit">${masked ? 'Đã khóa' : '/ ' + formatVND(jar.limit) + 'đ'}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      renderExpensePieChart();
 
       const expList = document.getElementById('recentExpensesList');
       if (!appData.expenses.length) {
-        expList.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center;">Chưa có khoản chi nào được ghi.</div>`;
+        expList.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center;">Chưa có giao dịch thu chi nào được ghi.</div>`;
       } else {
-        expList.innerHTML = appData.expenses.slice(0, 8).map(e => {
+        expList.innerHTML = appData.expenses.slice(0, 10).map(e => {
           const jar = appData.jars.find(j => j.id === e.jarId);
+          const isIncome = e.type === 'income';
           return `
             <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid var(--border); font-size:12px;">
               <div>
-                <div style="font-weight:600;">${escapeHtml(e.note || 'Khoản chi')}</div>
+                <div style="font-weight:600;">${escapeHtml(e.note || (isIncome ? 'Khoản thu' : 'Khoản chi'))}</div>
                 <div style="font-size:11px; color:var(--text-muted);">${e.date.slice(5).replace('-', '/')} • Hũ ${escapeHtml(jar ? jar.name : 'Đã xóa')}${e.borrowNote ? ' (' + escapeHtml(e.borrowNote) + ')' : ''}</div>
               </div>
-              <strong style="color:var(--red-text);">-${formatVND(e.amount)}đ</strong>
+              <strong class="${isIncome ? 'tx-income' : 'tx-expense'}">${isIncome ? '+' : '-'}${formatVND(e.amount)}đ</strong>
             </div>
           `;
         }).join('');
       }
+    }
+
+    function setPieFilter(mode) {
+      pieFilterMode = mode;
+      renderExpensePieChart();
+    }
+
+    function formatCompactVND(num) {
+      const n = Number(num) || 0;
+      if (n >= 1000000) {
+        const tr = n / 1000000;
+        return (Number.isInteger(tr) ? tr : tr.toFixed(1).replace('.', ',')) + 'tr';
+      }
+      if (n >= 1000) {
+        return Math.round(n / 1000) + 'k';
+      }
+      return n + 'đ';
+    }
+
+    function renderExpensePieChart() {
+      const btnMonth = document.getElementById('pieBtnMonth');
+      const btnAll = document.getElementById('pieBtnAll');
+      if (btnMonth && btnAll) {
+        btnMonth.classList.toggle('btn-primary', pieFilterMode === 'month');
+        btnAll.classList.toggle('btn-primary', pieFilterMode === 'all');
+      }
+
+      const monthPrefix = getTodayStr().slice(0, 7); // YYYY-MM
+      const filtered = appData.expenses.filter(e =>
+        pieFilterMode === 'all' || String(e.date || '').startsWith(monthPrefix)
+      );
+
+      let totalIncome = 0;
+      let totalExpense = 0;
+      const byJar = {};
+
+      filtered.forEach(e => {
+        const amt = Number(e.amount) || 0;
+        if (e.type === 'income') {
+          totalIncome += amt;
+        } else {
+          totalExpense += amt;
+          const key = e.jarId || 'other';
+          byJar[key] = (byJar[key] || 0) + amt;
+        }
+      });
+
+      document.getElementById('pieTotalIncome').textContent = `+${formatVND(totalIncome)}đ`;
+      document.getElementById('pieTotalExpense').textContent = `-${formatVND(totalExpense)}đ`;
+
+      const slices = Object.entries(byJar)
+        .map(([jarId, amount]) => {
+          const jar = appData.jars.find(j => j.id === jarId);
+          return {
+            name: jar ? jar.name : 'Hũ khác',
+            color: jar ? jar.color : '#94a3b8',
+            amount
+          };
+        })
+        .sort((a, b) => b.amount - a.amount);
+
+      const radius = 42;
+      const circumference = 2 * Math.PI * radius;
+      let offset = 0;
+
+      const circlesHtml = totalExpense > 0
+        ? slices.map(s => {
+            const frac = s.amount / totalExpense;
+            const dash = frac * circumference;
+            const seg = `<circle cx="60" cy="60" r="${radius}" fill="none" stroke="${s.color}" stroke-width="18" stroke-dasharray="${dash.toFixed(2)} ${circumference.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 60 60)" />`;
+            offset += dash;
+            return seg;
+          }).join('')
+        : '';
+
+      const svgHtml = `
+        <div class="pie-svg-wrap">
+          <svg width="124" height="124" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="${radius}" fill="none" stroke="var(--surface-alt)" stroke-width="18" />
+            ${circlesHtml}
+            <text x="60" y="55" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-weight="600">Tổng chi</text>
+            <text x="60" y="70" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="800">${formatCompactVND(totalExpense)}</text>
+          </svg>
+        </div>
+      `;
+
+      const legendHtml = slices.length
+        ? `<div class="pie-legend">` + slices.map(s => {
+            const pct = Math.round((s.amount / totalExpense) * 100);
+            return `
+              <div class="pie-legend-row">
+                <div class="pie-legend-left">
+                  <span class="pie-dot" style="background:${s.color};"></span>
+                  <span class="pie-name">${escapeHtml(s.name)}</span>
+                  <span style="font-size:11px; color:var(--text-muted);">${pct}%</span>
+                </div>
+                <strong style="font-size:11px; white-space:nowrap;">${formatVND(s.amount)}đ</strong>
+              </div>
+            `;
+          }).join('') + `</div>`
+        : `<div class="pie-legend" style="font-size:12px; color:var(--text-muted);">Chưa có khoản chi nào ${pieFilterMode === 'month' ? 'trong tháng này' : ''} để vẽ biểu đồ.</div>`;
+
+      document.getElementById('expensePieContent').innerHTML = svgHtml + legendHtml;
+    }
+
+    function openIncomeModal() {
+      document.getElementById('incAmount').value = '';
+      document.getElementById('incNote').value = '';
+      document.getElementById('incJarSelect').innerHTML = appData.jars.map(j => {
+        const tag = isSavingsJar(j) ? ' [Tiết kiệm]' : '';
+        const balText = isSavingsJar(j) && !showSavingsAmounts ? '••••••' : `${formatVND(j.balance)}đ`;
+        return `<option value="${j.id}">${escapeHtml(j.name)}${tag} (Hiện có ${balText})</option>`;
+      }).join('');
+      openModal('incomeModal');
+    }
+
+    function submitIncome() {
+      const amount = parseVND(document.getElementById('incAmount').value);
+      const jarId = document.getElementById('incJarSelect').value;
+      const note = document.getElementById('incNote').value.trim();
+      if (amount <= 0) return;
+
+      const jar = appData.jars.find(j => j.id === jarId);
+      if (!jar) return;
+
+      jar.balance += amount;
+      appData.expenses.unshift({
+        id: 'inc_' + Date.now(),
+        type: 'income',
+        date: getTodayStr(),
+        amount,
+        jarId,
+        note,
+        borrowNote: ''
+      });
+
+      saveData();
+      closeModal('incomeModal');
+      renderMoneyTab();
+      showToast(`Đã cộng +${formatVND(amount)}đ vào hũ ${jar.name}`);
     }
 
     function openExpenseModal() {
@@ -2835,9 +3987,12 @@
       document.getElementById('expNote').value = '';
       document.getElementById('overspendBox').style.display = 'none';
       document.getElementById('saveExpBtn').style.display = 'block';
-      document.getElementById('expJarSelect').innerHTML = appData.jars.map(j =>
-        `<option value="${j.id}">${escapeHtml(j.name)} (Còn ${formatVND(j.balance)}đ)</option>`
-      ).join('');
+      const spendJars = getSpendJars();
+      document.getElementById('expJarSelect').innerHTML = spendJars.length
+        ? spendJars.map(j =>
+            `<option value="${j.id}">${escapeHtml(j.name)} (Còn ${formatVND(j.balance)}đ)</option>`
+          ).join('')
+        : `<option value="">Chưa có hũ dùng được nào</option>`;
       openModal('expenseModal');
     }
 
@@ -2845,9 +4000,9 @@
       const amount = parseVND(document.getElementById('expAmount').value);
       const jarId = document.getElementById('expJarSelect').value;
       const note = document.getElementById('expNote').value.trim();
-      if (amount <= 0) return;
+      if (amount <= 0 || !jarId) return;
 
-      const jar = appData.jars.find(j => j.id === jarId);
+      const jar = appData.jars.find(j => j.id === jarId && !isSavingsJar(j));
       if (!jar) return;
 
       if (amount <= jar.balance) {
@@ -2865,14 +4020,14 @@
         renderMoneyTab();
       } else {
         const deficit = amount - jar.balance;
-        const otherJars = appData.jars.filter(j => j.id !== jarId && j.balance >= deficit);
+        const otherJars = getSpendJars().filter(j => j.id !== jarId && j.balance >= deficit);
         document.getElementById('overspendBox').style.display = 'block';
         document.getElementById('saveExpBtn').style.display = 'none';
 
         if (!otherJars.length) {
           document.getElementById('overspendMsg').textContent =
-            `Hũ "${jar.name}" thiếu ${formatVND(deficit)}đ và không có hũ đơn lẻ nào đủ bù số tiền này!`;
-          document.getElementById('borrowJarSelect').innerHTML = `<option value="">Không đủ số dư ở các hũ khác</option>`;
+            `Hũ "${jar.name}" thiếu ${formatVND(deficit)}đ và không có hũ dùng được nào đủ bù số tiền này!`;
+          document.getElementById('borrowJarSelect').innerHTML = `<option value="">Không đủ số dư ở các hũ dùng được</option>`;
         } else {
           document.getElementById('overspendMsg').textContent =
             `Cảnh báo lấn hũ: Hũ "${jar.name}" chỉ còn ${formatVND(jar.balance)}đ (thiếu ${formatVND(deficit)}đ).`;
@@ -2890,8 +4045,8 @@
       const note = document.getElementById('expNote').value.trim();
       if (!borrowJarId) return;
 
-      const jar = appData.jars.find(j => j.id === jarId);
-      const borrowJar = appData.jars.find(j => j.id === borrowJarId);
+      const jar = appData.jars.find(j => j.id === jarId && !isSavingsJar(j));
+      const borrowJar = appData.jars.find(j => j.id === borrowJarId && !isSavingsJar(j));
       if (!jar || !borrowJar) return;
 
       const deficit = amount - jar.balance;
@@ -2914,13 +4069,103 @@
       renderMoneyTab();
     }
 
+    function applyJarEditLockUI() {
+      const locked = !isJarEditUnlocked;
+      document.getElementById('jarLockNotice').style.display = locked ? 'flex' : 'none';
+      document.getElementById('editJarType').disabled = locked;
+      document.getElementById('editJarBalance').disabled = locked;
+      document.getElementById('editJarLimit').disabled = locked;
+      document.getElementById('deleteJarBtn').disabled = locked;
+      document.getElementById('deleteJarBtn').style.opacity = locked ? '0.45' : '1';
+    }
+
+    function unlockJarEdit() {
+      isJarEditUnlocked = true;
+      applyJarEditLockUI();
+      const id = document.getElementById('editJarId').value;
+      const jar = appData.jars.find(j => j.id === id);
+      if (jar && isSavingsJar(jar)) {
+        const spendJars = getSpendJars();
+        const box = document.getElementById('savingsWithdrawBox');
+        if (spendJars.length) {
+          box.style.display = 'block';
+          document.getElementById('withdrawAmount').value = '';
+          document.getElementById('withdrawConfirmBox').style.display = 'none';
+          document.getElementById('requestWithdrawBtn').style.display = 'inline-flex';
+          document.getElementById('withdrawTargetJar').innerHTML = spendJars.map(j =>
+            `<option value="${j.id}">${escapeHtml(j.name)} (${formatVND(j.balance)}đ)</option>`
+          ).join('');
+        }
+      }
+      showToast('Đã mở khóa hũ tiết kiệm');
+    }
+
+    function requestSavingsWithdraw() {
+      const id = document.getElementById('editJarId').value;
+      const jar = appData.jars.find(j => j.id === id);
+      const amount = parseVND(document.getElementById('withdrawAmount').value);
+      const targetId = document.getElementById('withdrawTargetJar').value;
+      const targetJar = appData.jars.find(j => j.id === targetId);
+      if (!jar || !targetJar) return;
+      if (amount <= 0) {
+        showToast('Nhập số tiền cần rút');
+        return;
+      }
+      if (amount > jar.balance) {
+        showToast('Số tiền rút vượt quá số dư hũ tiết kiệm');
+        return;
+      }
+      pendingSavingsWithdraw = { fromId: jar.id, toId: targetJar.id, amount };
+      document.getElementById('withdrawConfirmText').textContent =
+        `Đây là tiền tiết kiệm, bạn chắc chắn muốn rút ${formatVND(amount)}đ sang hũ "${targetJar.name}"?`;
+      document.getElementById('requestWithdrawBtn').style.display = 'none';
+      document.getElementById('withdrawConfirmBox').style.display = 'block';
+    }
+
+    function cancelSavingsWithdraw() {
+      pendingSavingsWithdraw = null;
+      document.getElementById('withdrawConfirmBox').style.display = 'none';
+      document.getElementById('requestWithdrawBtn').style.display = 'inline-flex';
+    }
+
+    function confirmSavingsWithdraw() {
+      if (!pendingSavingsWithdraw) return;
+      const { fromId, toId, amount } = pendingSavingsWithdraw;
+      const fromJar = appData.jars.find(j => j.id === fromId);
+      const toJar = appData.jars.find(j => j.id === toId);
+      if (!fromJar || !toJar || amount <= 0 || amount > fromJar.balance) return;
+
+      fromJar.balance -= amount;
+      toJar.balance += amount;
+      appData.expenses.unshift({
+        id: 'inc_' + Date.now(),
+        type: 'income',
+        date: getTodayStr(),
+        amount,
+        jarId: toJar.id,
+        note: `Rút từ tiết kiệm (${fromJar.name})`,
+        borrowNote: ''
+      });
+
+      pendingSavingsWithdraw = null;
+      saveData();
+      closeModal('jarEditModal');
+      renderMoneyTab();
+      showToast(`Đã rút ${formatVND(amount)}đ sang hũ ${toJar.name}`);
+    }
+
     function openAddJarModal() {
       document.getElementById('jarModalTitle').textContent = 'Thêm hũ tiền mới';
       document.getElementById('editJarId').value = '';
+      document.getElementById('editJarType').value = 'spend';
       document.getElementById('editJarName').value = '';
       document.getElementById('editJarBalance').value = '';
       document.getElementById('editJarLimit').value = '';
       document.getElementById('deleteJarBtn').style.display = 'none';
+      document.getElementById('savingsWithdrawBox').style.display = 'none';
+      isJarEditUnlocked = true;
+      pendingSavingsWithdraw = null;
+      applyJarEditLockUI();
       selectedJarColor = SOLID_COLORS[0];
       renderJarColorSwatches();
       openModal('jarEditModal');
@@ -2929,12 +4174,17 @@
     function openEditJarModal(jarId) {
       const jar = appData.jars.find(j => j.id === jarId);
       if (!jar) return;
-      document.getElementById('jarModalTitle').textContent = 'Chỉnh sửa hũ';
+      document.getElementById('jarModalTitle').textContent = isSavingsJar(jar) ? 'Hũ tiết kiệm' : 'Chỉnh sửa hũ';
       document.getElementById('editJarId').value = jar.id;
+      document.getElementById('editJarType').value = isSavingsJar(jar) ? 'savings' : 'spend';
       document.getElementById('editJarName').value = jar.name;
       document.getElementById('editJarBalance').value = formatVND(jar.balance);
       document.getElementById('editJarLimit').value = formatVND(jar.limit);
       document.getElementById('deleteJarBtn').style.display = appData.jars.length > 1 ? 'inline-flex' : 'none';
+      document.getElementById('savingsWithdrawBox').style.display = 'none';
+      pendingSavingsWithdraw = null;
+      isJarEditUnlocked = !isSavingsJar(jar);
+      applyJarEditLockUI();
       selectedJarColor = jar.color;
       renderJarColorSwatches();
       openModal('jarEditModal');
@@ -2955,6 +4205,7 @@
     function saveJarEdit() {
       const id = document.getElementById('editJarId').value;
       const name = document.getElementById('editJarName').value.trim();
+      const jarType = document.getElementById('editJarType').value === 'savings' ? 'savings' : 'spend';
       const balance = parseVND(document.getElementById('editJarBalance').value);
       const limit = parseVND(document.getElementById('editJarLimit').value) || balance || 1000000;
       if (!name) return;
@@ -2963,9 +4214,12 @@
         const jar = appData.jars.find(j => j.id === id);
         if (jar) {
           jar.name = name;
-          jar.balance = balance;
-          jar.limit = limit;
           jar.color = selectedJarColor;
+          if (isJarEditUnlocked) {
+            jar.type = jarType;
+            jar.balance = balance;
+            jar.limit = limit;
+          }
         }
       } else {
         appData.jars.push({
@@ -2973,7 +4227,8 @@
           name,
           balance,
           limit,
-          color: selectedJarColor
+          color: selectedJarColor,
+          type: jarType
         });
       }
       saveData();
@@ -2982,6 +4237,7 @@
     }
 
     function deleteJar() {
+      if (!isJarEditUnlocked) return;
       const id = document.getElementById('editJarId').value;
       if (!id || appData.jars.length <= 1) return;
       appData.jars = appData.jars.filter(j => j.id !== id);
@@ -2990,17 +4246,18 @@
       renderMoneyTab();
     }
 
-    // Mô phỏng dự đoán chi (What-If)
+    // Mô phỏng dự đoán chi (What-If) — chỉ tính trên các hũ dùng được
     function renderWhatIf() {
+      const spendJars = getSpendJars();
       const sel = document.getElementById('whatifJarSelect');
-      const currentVal = sel.value || 'all';
-      sel.innerHTML = `<option value="all">Tổng tất cả các hũ</option>` +
-        appData.jars.map(j => `<option value="${j.id}">Hũ ${escapeHtml(j.name)} (${formatVND(j.balance)}đ)</option>`).join('');
-      sel.value = currentVal;
+      const prevVal = sel.value || 'all';
+      sel.innerHTML = `<option value="all">Tổng các hũ dùng được</option>` +
+        spendJars.map(j => `<option value="${j.id}">Hũ ${escapeHtml(j.name)} (${formatVND(j.balance)}đ)</option>`).join('');
+      sel.value = prevVal === 'all' || spendJars.some(j => j.id === prevVal) ? prevVal : 'all';
 
       const baseBalance = sel.value === 'all'
-        ? appData.jars.reduce((s, j) => s + j.balance, 0)
-        : (appData.jars.find(j => j.id === sel.value)?.balance || 0);
+        ? spendJars.reduce((s, j) => s + j.balance, 0)
+        : (spendJars.find(j => j.id === sel.value)?.balance || 0);
 
       const selectedTotal = appData.whatIfItems
         .filter(i => i.checked)
@@ -3070,6 +4327,219 @@
       renderWhatIf();
     }
 
+    // ================= TAB 5: NOTHING (SHUFFLE CHỐNG LƯỚT VÔ THỨC) =================
+    const NOTHING_CATS = {
+      movie: { label: 'Phim', color: '#8b5cf6', oneTime: true },
+      book: { label: 'Sách', color: '#3b82f6', oneTime: true },
+      useful: { label: 'Việc có ích', color: '#10b981', oneTime: false },
+      refresh: { label: 'Đổi gió', color: '#f59e0b', oneTime: false }
+    };
+
+    function getBlockingTasksForNothing() {
+      const today = getTodayStr();
+      return appData.tasks.filter(t => !t.done && t.deadline && t.deadline <= today);
+    }
+
+    function setNothingFilter(cat) {
+      nothingFilterCat = cat;
+      nothingCurrentItem = null;
+      nothingShuffleCount = 0;
+      renderNothingTab();
+    }
+
+    function renderNothingTab() {
+      const filterBar = document.getElementById('nothingFilterBar');
+      const stageEl = document.getElementById('nothingStage');
+      const listEl = document.getElementById('nothingItemsList');
+      const countEl = document.getElementById('nothingCountText');
+      if (!filterBar || !stageEl || !listEl) return;
+
+      // Thanh lọc theo nhóm
+      let fHtml = `<button class="tag-chip ${nothingFilterCat === 'all' ? 'active' : ''}" onclick="setNothingFilter('all')">Tất cả</button>`;
+      Object.entries(NOTHING_CATS).forEach(([key, info]) => {
+        fHtml += `
+          <button class="tag-chip ${nothingFilterCat === key ? 'active' : ''}" onclick="setNothingFilter('${key}')">
+            <span style="width:8px; height:8px; border-radius:50%; background:${info.color}; display:inline-block;"></span>
+            ${info.label}
+          </button>
+        `;
+      });
+      filterBar.innerHTML = fHtml;
+
+      // Kiểm tra công việc hôm nay & quá hạn
+      const blockingTasks = getBlockingTasksForNothing();
+      const today = getTodayStr();
+
+      if (blockingTasks.length > 0) {
+        nothingCurrentItem = null;
+        stageEl.innerHTML = `
+          <div class="nothing-lock-box">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+              <strong style="font-size:13px;">Còn ${blockingTasks.length} việc cần làm xong trước</strong>
+            </div>
+            <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+              Giải quyết hết việc hôm nay và quá hạn rồi hẵn quay lại đây thư giãn nhé!
+            </p>
+            <div style="margin-bottom:10px;">
+              ${blockingTasks.slice(0, 5).map(t => `
+                <div class="nothing-lock-task">
+                  <span style="font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(t.title)}</span>
+                  <span style="font-size:11px; color:${t.deadline < today ? 'var(--red-text)' : 'var(--text-muted)'}; flex-shrink:0;">
+                    ${t.deadline === today ? 'Hôm nay' : t.deadline.slice(5).replace('-', '/')}
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+              <button class="btn btn-primary" onclick="switchView('tasks')">Sang Công việc →</button>
+              <button class="btn" disabled>Shuffle (Đang khóa)</button>
+            </div>
+          </div>
+        `;
+      } else {
+        const pool = appData.nothingItems.filter(it =>
+          !it.done && (nothingFilterCat === 'all' || it.cat === nothingFilterCat)
+        );
+        const cur = nothingCurrentItem && pool.some(p => p.id === nothingCurrentItem.id)
+          ? pool.find(p => p.id === nothingCurrentItem.id)
+          : null;
+
+        if (cur) {
+          const catInfo = NOTHING_CATS[cur.cat] || NOTHING_CATS.useful;
+          stageEl.innerHTML = `
+            <div class="nothing-result-box">
+              <span class="nothing-cat-pill" style="background:${catInfo.color};">${catInfo.label}</span>
+              <div style="font-size:16px; font-weight:800; margin:10px 0 6px;">${escapeHtml(cur.title)}</div>
+              ${nothingShuffleCount >= 3
+                ? `<div style="font-size:11px; color:var(--amber-text); font-weight:600; margin-bottom:8px;">Thử làm cái này 5 phút thôi, đừng nghĩ nữa!</div>`
+                : ''}
+              <div style="display:flex; gap:8px; justify-content:center; margin-top:10px;">
+                <button class="btn btn-sm" onclick="shuffleNothingItem()">Đổi gợi ý</button>
+                <button class="btn btn-sm btn-green" onclick="completeNothingCurrent('${cur.id}')">✓ Đã xong</button>
+              </div>
+            </div>
+          `;
+        } else {
+          stageEl.innerHTML = `
+            <div class="nothing-result-box">
+              <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
+                ${pool.length
+                  ? `Hôm nay sạch việc rồi! Có <strong>${pool.length}</strong> gợi ý sẵn sàng.`
+                  : 'Chưa có gợi ý nào trong nhóm này. Thêm mục mới ở bên cạnh nhé!'}
+              </div>
+              <button class="btn btn-primary" style="width:100%;" onclick="shuffleNothingItem()" ${pool.length ? '' : 'disabled'}>
+                Shuffle gợi ý ngay
+              </button>
+            </div>
+          `;
+        }
+      }
+
+      // Danh sách kho gợi ý
+      const visibleItems = appData.nothingItems.filter(it =>
+        nothingFilterCat === 'all' || it.cat === nothingFilterCat
+      );
+      countEl.textContent = `${visibleItems.length} mục`;
+
+      if (!visibleItems.length) {
+        listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:12px;">Chưa có mục nào trong nhóm này.</div>`;
+      } else {
+        listEl.innerHTML = visibleItems.map(it => {
+          const catInfo = NOTHING_CATS[it.cat] || NOTHING_CATS.useful;
+          return `
+            <div class="nothing-item ${it.done ? 'done' : ''}">
+              <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+                ${catInfo.oneTime
+                  ? `<input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleNothingItemDone('${it.id}')" />`
+                  : `<span style="width:7px; height:7px; border-radius:50%; background:${catInfo.color}; flex-shrink:0;"></span>`}
+                <div style="min-width:0;">
+                  <div class="nothing-item-title" style="font-size:13px; font-weight:600; word-break:break-word;">${escapeHtml(it.title)}</div>
+                  <span style="font-size:10px; font-weight:700; color:${catInfo.color};">${catInfo.label}</span>
+                </div>
+              </div>
+              <button class="btn btn-xs" onclick="removeNothingItem('${it.id}')">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function shuffleNothingItem() {
+      if (getBlockingTasksForNothing().length > 0) {
+        renderNothingTab();
+        return;
+      }
+      const pool = appData.nothingItems.filter(it =>
+        !it.done && (nothingFilterCat === 'all' || it.cat === nothingFilterCat)
+      );
+      if (!pool.length) return;
+
+      let candidates = pool;
+      if (nothingCurrentItem && pool.length > 1) {
+        candidates = pool.filter(p => p.id !== nothingCurrentItem.id);
+      }
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      nothingCurrentItem = picked;
+      nothingShuffleCount += 1;
+      renderNothingTab();
+    }
+
+    function completeNothingCurrent(id) {
+      const it = appData.nothingItems.find(x => x.id === id);
+      if (!it) return;
+      const catInfo = NOTHING_CATS[it.cat] || NOTHING_CATS.useful;
+      if (catInfo.oneTime) {
+        it.done = true;
+        saveData();
+        showToast(`Đã đánh dấu xong: ${it.title}`);
+      } else {
+        showToast('Tuyệt vời! Đã hoàn thành 1 việc có ích.');
+      }
+      nothingCurrentItem = null;
+      nothingShuffleCount = 0;
+      renderNothingTab();
+    }
+
+    function toggleNothingItemDone(id) {
+      const it = appData.nothingItems.find(x => x.id === id);
+      if (it) {
+        it.done = !it.done;
+        saveData();
+        renderNothingTab();
+      }
+    }
+
+    function addNothingItem() {
+      const cat = document.getElementById('nothingNewCat').value;
+      const titleEl = document.getElementById('nothingNewTitle');
+      const title = titleEl.value.trim();
+      if (!title) return;
+
+      appData.nothingItems.unshift({
+        id: 'ni_' + Date.now(),
+        cat,
+        title,
+        done: false
+      });
+      titleEl.value = '';
+      saveData();
+      renderNothingTab();
+      showToast('Đã thêm vào kho gợi ý');
+    }
+
+    function removeNothingItem(id) {
+      appData.nothingItems = appData.nothingItems.filter(x => x.id !== id);
+      if (nothingCurrentItem && nothingCurrentItem.id === id) {
+        nothingCurrentItem = null;
+      }
+      saveData();
+      renderNothingTab();
+    }
+
     // Xuất / Nhập file sao lưu JSON
     function exportBackup() {
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
@@ -3104,10 +4574,375 @@
       });
     }
 
+    // ================= ĐỒNG BỘ TỰ ĐỘNG QUA GITHUB SECRET GIST =================
+    let syncInProgress = false;
+    let syncPushTimer = null;
+    let lastAutoPullTs = 0;
+    let currentSyncState = 'off';
+    let currentSyncMsg = 'Chưa kết nối';
+
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveSyncConfig(cfg) {
+      try {
+        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    function clearSyncConfig() {
+      try {
+        localStorage.removeItem(SYNC_CONFIG_KEY);
+      } catch (e) {}
+    }
+
+    function formatSyncClock(ts) {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function setSyncState(state, msg) {
+      currentSyncState = state;
+      currentSyncMsg = msg;
+      const topDot = document.getElementById('topbarSyncDot');
+      const modalDot = document.getElementById('modalSyncDot');
+      const statusText = document.getElementById('syncStatusText');
+      const lastTimeEl = document.getElementById('syncLastTime');
+      const cfg = loadSyncConfig();
+
+      if (topDot) {
+        topDot.style.display = cfg && cfg.token ? 'inline-block' : 'none';
+        topDot.className = 'sync-dot' + (state === 'ok' ? ' ok' : state === 'busy' ? ' busy' : state === 'err' ? ' err' : '');
+      }
+      if (modalDot) {
+        modalDot.className = 'sync-dot' + (state === 'ok' ? ' ok' : state === 'busy' ? ' busy' : state === 'err' ? ' err' : '');
+      }
+      if (statusText) statusText.textContent = msg;
+      if (lastTimeEl) {
+        lastTimeEl.textContent = cfg && cfg.lastSyncAt ? `Lúc ${formatSyncClock(cfg.lastSyncAt)}` : '';
+      }
+    }
+
+    function renderSyncModalUI() {
+      const cfg = loadSyncConfig();
+      const isConnected = !!(cfg && cfg.token);
+      const discPanel = document.getElementById('syncDisconnectedPanel');
+      const connPanel = document.getElementById('syncConnectedPanel');
+      const gistInfo = document.getElementById('syncGistInfo');
+
+      if (discPanel) discPanel.style.display = isConnected ? 'none' : 'block';
+      if (connPanel) connPanel.style.display = isConnected ? 'block' : 'none';
+      if (gistInfo) {
+        gistInfo.textContent = cfg && cfg.gistId ? `Secret Gist: ${cfg.gistId.slice(0, 8)}…` : 'Đang tìm Secret Gist…';
+      }
+
+      if (!isConnected) {
+        setSyncState('off', 'Chưa kết nối');
+      } else {
+        setSyncState(currentSyncState === 'off' ? 'ok' : currentSyncState, currentSyncMsg === 'Chưa kết nối' ? 'Đã kết nối GitHub' : currentSyncMsg);
+      }
+    }
+
+    function refreshCurrentView() {
+      applyDarkMode();
+      const activeView = document.querySelector('.view.active');
+      if (!activeView) return;
+      if (activeView.id === 'view-calendar') {
+        renderSmartCountdown();
+        renderCalendar();
+      } else if (activeView.id === 'view-workout') {
+        renderWorkoutTab();
+      } else if (activeView.id === 'view-tasks') {
+        renderTasksTab();
+      } else if (activeView.id === 'view-money') {
+        renderMoneyTab();
+        if (document.getElementById('money-subtab-whatif').style.display !== 'none') {
+          renderWhatIf();
+        }
+      } else if (activeView.id === 'view-nothing') {
+        renderNothingTab();
+      }
+    }
+
+    async function ghApiFetch(path, token, options = {}) {
+      const res = await fetch(`https://api.github.com${path}`, {
+        method: options.method || 'GET',
+        cache: 'no-store',
+        headers: {
+          'Authorization': `token ${token}`,
+          'Accept': 'application/vnd.github+json',
+          ...(options.body ? { 'Content-Type': 'application/json' } : {})
+        },
+        body: options.body ? JSON.stringify(options.body) : undefined
+      });
+      if (!res.ok) {
+        const err = new Error(`HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      return res.json();
+    }
+
+    async function discoverSyncGistId(token) {
+      const gists = await ghApiFetch('/gists?per_page=100', token);
+      const found = Array.isArray(gists)
+        ? gists.find(g => g.files && g.files[SYNC_GIST_FILENAME])
+        : null;
+      return found ? found.id : null;
+    }
+
+    async function readRemoteGistData(token, gistId) {
+      const gist = await ghApiFetch(`/gists/${gistId}`, token);
+      const fileObj = gist.files && gist.files[SYNC_GIST_FILENAME];
+      if (!fileObj) return null;
+      let rawText = fileObj.content || '';
+      if (fileObj.truncated && fileObj.raw_url) {
+        const r = await fetch(fileObj.raw_url, { cache: 'no-store' });
+        rawText = await r.text();
+      }
+      return rawText ? JSON.parse(rawText) : null;
+    }
+
+    async function writeRemoteGistData(token, gistId) {
+      if (!appData._updatedAt) {
+        appData._updatedAt = Date.now();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
+      }
+      const payload = {
+        description: SYNC_GIST_DESC,
+        files: {
+          [SYNC_GIST_FILENAME]: {
+            content: JSON.stringify(appData)
+          }
+        }
+      };
+      if (gistId) {
+        const updated = await ghApiFetch(`/gists/${gistId}`, token, {
+          method: 'PATCH',
+          body: payload
+        });
+        return updated.id;
+      } else {
+        const created = await ghApiFetch('/gists', token, {
+          method: 'POST',
+          body: { ...payload, public: false }
+        });
+        return created.id;
+      }
+    }
+
+    function applyRemoteData(remoteObj) {
+      const def = getDefaultData();
+      const merged = { ...def, ...remoteObj };
+      merged.schedule = { ...def.schedule, ...(remoteObj.schedule || {}) };
+      appData = merged;
+      saveData({ fromRemote: true });
+      refreshCurrentView();
+    }
+
+    function scheduleGithubPush() {
+      const cfg = loadSyncConfig();
+      if (!cfg || !cfg.token) return;
+      cfg.pendingPush = true;
+      saveSyncConfig(cfg);
+      clearTimeout(syncPushTimer);
+      syncPushTimer = setTimeout(() => {
+        syncWithGithub('push_pending');
+      }, 1500);
+    }
+
+    async function syncWithGithub(mode = 'auto') {
+      const cfg = loadSyncConfig();
+      if (!cfg || !cfg.token) return false;
+      if (!navigator.onLine) {
+        setSyncState('err', 'Đang ngoại tuyến (sẽ tự đồng bộ khi có mạng)');
+        if (mode !== 'auto' && mode !== 'push_pending') showToast('Không có kết nối mạng');
+        return false;
+      }
+      if (syncInProgress) return false;
+
+      syncInProgress = true;
+      setSyncState('busy', 'Đang đồng bộ...');
+
+      try {
+        let gistId = cfg.gistId;
+        if (!gistId) {
+          gistId = await discoverSyncGistId(cfg.token);
+          if (gistId) {
+            cfg.gistId = gistId;
+            saveSyncConfig(cfg);
+          }
+        }
+
+        if (mode === 'push' || mode === 'push_pending') {
+          gistId = await writeRemoteGistData(cfg.token, gistId);
+          cfg.gistId = gistId;
+          cfg.pendingPush = false;
+          cfg.lastSyncAt = Date.now();
+          saveSyncConfig(cfg);
+          setSyncState('ok', 'Đã đẩy dữ liệu lên Cloud');
+          if (mode === 'push') showToast('Đã đẩy dữ liệu lên GitHub!');
+          renderSyncModalUI();
+          return true;
+        }
+
+        if (!gistId) {
+          // Thiết bị đầu tiên: tự tạo Secret Gist mới
+          gistId = await writeRemoteGistData(cfg.token, null);
+          cfg.gistId = gistId;
+          cfg.pendingPush = false;
+          cfg.lastSyncAt = Date.now();
+          saveSyncConfig(cfg);
+          setSyncState('ok', 'Đã tạo kho bí mật & đồng bộ');
+          if (mode === 'manual') showToast('Đã tạo Secret Gist và đồng bộ xong!');
+          renderSyncModalUI();
+          return true;
+        }
+
+        let remoteData = null;
+        try {
+          remoteData = await readRemoteGistData(cfg.token, gistId);
+        } catch (err) {
+          if (err.status === 404) {
+            // Gist cũ không còn -> tìm lại hoặc tạo mới
+            cfg.gistId = null;
+            saveSyncConfig(cfg);
+            const rediscovered = await discoverSyncGistId(cfg.token);
+            if (rediscovered) {
+              cfg.gistId = rediscovered;
+              gistId = rediscovered;
+              saveSyncConfig(cfg);
+              remoteData = await readRemoteGistData(cfg.token, gistId);
+            }
+          } else {
+            throw err;
+          }
+        }
+
+        const remoteTs = Number(remoteData && remoteData._updatedAt) || 0;
+        const localTs = Number(appData._updatedAt) || 0;
+
+        if (mode === 'pull') {
+          if (remoteData) {
+            applyRemoteData(remoteData);
+            cfg.pendingPush = false;
+            cfg.lastSyncAt = Date.now();
+            saveSyncConfig(cfg);
+            setSyncState('ok', 'Đã tải bản mới nhất từ Cloud');
+            showToast('Đã kéo dữ liệu từ GitHub về máy!');
+          } else {
+            setSyncState('ok', 'Cloud chưa có dữ liệu');
+            showToast('Chưa có dữ liệu trên Cloud');
+          }
+          renderSyncModalUI();
+          return true;
+        }
+
+        // Đồng bộ 2 chiều thông minh (auto / manual)
+        if (remoteData && (localTs === 0 || remoteTs > localTs)) {
+          applyRemoteData(remoteData);
+          cfg.pendingPush = false;
+          cfg.lastSyncAt = Date.now();
+          saveSyncConfig(cfg);
+          setSyncState('ok', 'Đã cập nhật từ máy khác');
+          if (mode === 'manual') showToast('Đã tải bản mới nhất từ GitHub!');
+        } else if (!remoteData || localTs > remoteTs || cfg.pendingPush) {
+          gistId = await writeRemoteGistData(cfg.token, gistId);
+          cfg.gistId = gistId;
+          cfg.pendingPush = false;
+          cfg.lastSyncAt = Date.now();
+          saveSyncConfig(cfg);
+          setSyncState('ok', 'Đã đồng bộ lên Cloud');
+          if (mode === 'manual') showToast('Đã đồng bộ dữ liệu lên GitHub!');
+        } else {
+          cfg.lastSyncAt = Date.now();
+          saveSyncConfig(cfg);
+          setSyncState('ok', 'Dữ liệu đã mới nhất');
+          if (mode === 'manual') showToast('Dữ liệu các máy đã khớp nhau!');
+        }
+        renderSyncModalUI();
+        return true;
+      } catch (err) {
+        if (err.status === 401) {
+          setSyncState('err', 'Token sai hoặc đã hết hạn');
+          if (mode !== 'auto') showToast('GitHub Token không hợp lệ');
+        } else if (err.status === 403) {
+          setSyncState('err', 'Token thiếu quyền gist');
+          if (mode !== 'auto') showToast('Token chưa bật quyền gist');
+        } else {
+          setSyncState('err', 'Lỗi kết nối GitHub');
+          if (mode !== 'auto') showToast('Không thể kết nối GitHub lúc này');
+        }
+        return false;
+      } finally {
+        syncInProgress = false;
+      }
+    }
+
+    async function connectGithubSync() {
+      const inp = document.getElementById('ghSyncTokenInput');
+      const token = inp.value.trim();
+      if (!token) {
+        showToast('Hãy dán mã GitHub Token trước nhé');
+        return;
+      }
+      const btn = document.getElementById('ghConnectBtn');
+      btn.disabled = true;
+      btn.textContent = 'Đang kết nối...';
+
+      saveSyncConfig({ token, gistId: null, lastSyncAt: 0, pendingPush: false });
+      const ok = await syncWithGithub('manual');
+      btn.disabled = false;
+      btn.textContent = 'Kết nối & Tự động đồng bộ';
+
+      if (ok) {
+        inp.value = '';
+        renderSyncModalUI();
+      } else {
+        clearSyncConfig();
+        renderSyncModalUI();
+      }
+    }
+
+    function disconnectGithubSync() {
+      clearTimeout(syncPushTimer);
+      clearSyncConfig();
+      setSyncState('off', 'Chưa kết nối');
+      renderSyncModalUI();
+      showToast('Đã ngắt kết nối đồng bộ trên máy này');
+    }
+
+    // Tự kéo bản mới nhất khi mở lại app hoặc vừa có mạng lại
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        const now = Date.now();
+        if (now - lastAutoPullTs > 8000) {
+          lastAutoPullTs = now;
+          syncWithGithub('auto');
+        }
+      }
+    });
+
+    window.addEventListener('online', () => {
+      syncWithGithub('auto');
+    });
+
     // Khởi tạo ứng dụng
     applyDarkMode();
     renderSmartCountdown();
     renderCalendar();
+    renderSyncModalUI();
+    if (loadSyncConfig()?.token) {
+      lastAutoPullTs = Date.now();
+      syncWithGithub('auto');
+    }
     setInterval(renderSmartCountdown, 30000);
   </script>
 </body>
