@@ -2070,47 +2070,29 @@
         <button class="btn" style="flex:1;" onclick="closeModal('confirmDeleteModal')">Hủy</button>
         <button class="btn btn-red" style="flex:1;" onclick="confirmDeleteSession()">Xóa buổi</button>
       </div>
-    </div>
-  </div>
-
-  <!-- MODAL: Quản lý Tag -->
-  <div id="tagModal" class="modal-backdrop" onclick="backdropClose(event, 'tagModal')">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <strong>Quản lý Tag công việc</strong>
-        <button class="btn btn-xs" onclick="closeModal('tagModal')">Đóng</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Tên Tag mới</label>
-        <input id="newTagName" class="input" type="text" placeholder="VD: Job phụ, Cá nhân, Học tập..." />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Chọn màu đơn (chọn sẵn hoặc tự phối màu)</label>
-        <div id="tagColorSwatches" class="color-swatches"></div>
-      </div>
-      <button class="btn btn-primary" style="width:100%; margin-bottom:12px;" onclick="createTag()">+ Thêm Tag</button>
-      <div id="existingTagsList"></div>
-    </div>
-  </div>
-
-  <!-- MODAL: Ghi khoản chi & Chống lấn hũ -->
+  <!-- MODAL: Ghi / Chỉnh sửa khoản chi & Chống lấn hũ -->
   <div id="expenseModal" class="modal-backdrop" onclick="backdropClose(event, 'expenseModal')">
     <div class="modal-sheet">
       <div class="modal-head">
-        <strong>Ghi khoản chi tiêu</strong>
+        <strong id="expenseModalTitle">Ghi khoản chi tiêu</strong>
         <button class="btn btn-xs" onclick="closeModal('expenseModal')">Đóng</button>
       </div>
+      <input type="hidden" id="editExpenseId" />
       <div class="form-group">
         <label class="form-label">Số tiền (đ)</label>
-        <input id="expAmount" class="input" type="text" inputmode="numeric" placeholder="VD: 40.000" oninput="formatCurrencyInput(this)" />
+        <input id="expAmount" class="input" type="text" inputmode="numeric" placeholder="VD: 40.000" oninput="formatCurrencyInput(this); resetExpenseOverspend();" />
       </div>
       <div class="form-group">
         <label class="form-label">Trừ vào hũ</label>
-        <select id="expJarSelect" class="select"></select>
+        <select id="expJarSelect" class="select" onchange="resetExpenseOverspend();"></select>
       </div>
       <div class="form-group">
         <label class="form-label">Nội dung chi</label>
         <input id="expNote" class="input" type="text" placeholder="VD: Ăn trưa, Vé bơi, Gửi xe..." />
+      </div>
+      <div id="expDateGroup" class="form-group" style="display:none;">
+        <label class="form-label">Ngày chi</label>
+        <input id="expDate" class="input" type="date" />
       </div>
 
       <div id="overspendBox" class="alert-box" style="display:none;">
@@ -2120,7 +2102,25 @@
         <button class="btn btn-red" style="width:100%;" onclick="confirmBorrowExpense()">Xác nhận mượn hũ &amp; Chi</button>
       </div>
 
-      <button id="saveExpBtn" class="btn btn-primary" style="width:100%;" onclick="submitExpense()">Lưu khoản chi</button>
+      <div id="expActionsRow" style="display:flex; gap:8px;">
+        <button id="deleteExpBtn" type="button" class="btn btn-red" style="display:none;" onclick="requestDeleteExpenseFromModal()">Xóa</button>
+        <button id="saveExpBtn" class="btn btn-primary" style="flex:1;" onclick="submitExpense()">Lưu khoản chi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Xác nhận xóa khoản chi -->
+  <div id="confirmDeleteExpenseModal" class="modal-backdrop" onclick="backdropClose(event, 'confirmDeleteExpenseModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>Xác nhận xóa khoản chi</strong>
+        <button class="btn btn-xs" onclick="closeModal('confirmDeleteExpenseModal')">Đóng</button>
+      </div>
+      <p id="deleteExpenseMsg" style="font-size:13px; color:var(--text-muted); margin-bottom:12px;"></p>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" style="flex:1;" onclick="closeModal('confirmDeleteExpenseModal')">Hủy</button>
+        <button class="btn btn-red" style="flex:1;" onclick="confirmDeleteExpense()">Xóa khoản chi</button>
+      </div>
     </div>
   </div>
 
@@ -3787,7 +3787,7 @@
       const maxFillHeight = 46;
       const fillHeight = masked ? 0 : Math.round(maxFillHeight * ratio);
       const fillY = 66 - fillHeight;
-      const fillColor = ratio <= 0.15 ? '#ef4444' : jar.color;
+      const fillColor = jar.color;
       const clipId = 'jarClip_' + jar.id + (masked ? '_m' : '');
 
       return `
@@ -3895,7 +3895,10 @@
                 ${isIncome ? `
                   <button class="btn btn-xs" style="padding:3px 6px;" title="Chỉnh sửa khoản thu" onclick="openEditIncomeModal('${e.id}')">✎</button>
                   <button class="btn btn-xs" style="padding:3px 6px; color:var(--red-text);" title="Xóa khoản thu" onclick="openDeleteIncomeModal('${e.id}')">✕</button>
-                ` : ''}
+                ` : `
+                  <button class="btn btn-xs" style="padding:3px 6px;" title="Chỉnh sửa khoản chi" onclick="openEditExpenseModal('${e.id}')">✎</button>
+                  <button class="btn btn-xs" style="padding:3px 6px; color:var(--red-text);" title="Xóa khoản chi" onclick="openDeleteExpenseModal('${e.id}')">✕</button>
+                `}
               </div>
             </div>
           `;
@@ -4138,18 +4141,243 @@
       showToast('Đã xóa khoản thu');
     }
 
-    function openExpenseModal() {
-      document.getElementById('expAmount').value = '';
-      document.getElementById('expNote').value = '';
-      document.getElementById('overspendBox').style.display = 'none';
-      document.getElementById('saveExpBtn').style.display = 'block';
+    let pendingDeleteExpenseId = null;
+
+    function getExpenseRefundParts(tx) {
+      if (!tx) return { primaryJarId: null, primaryAmt: 0, borrowJarId: null, borrowAmt: 0 };
+      const amt = Number(tx.amount) || 0;
+      let bJarId = tx.borrowJarId || null;
+      let bAmt = Number(tx.borrowAmount) || 0;
+      if (!bJarId && tx.borrowNote) {
+        const m = String(tx.borrowNote).match(/^Bù\s+([\d\.]+)đ\s+từ\s+(.+)$/);
+        if (m) {
+          const parsedAmt = parseVND(m[1]);
+          const bJar = appData.jars.find(j => j.name === m[2]);
+          if (bJar && parsedAmt > 0 && parsedAmt <= amt) {
+            bJarId = bJar.id;
+            bAmt = parsedAmt;
+          }
+        }
+      }
+      const primaryAmt = Math.max(0, amt - bAmt);
+      return { primaryJarId: tx.jarId, primaryAmt, borrowJarId: bJarId, borrowAmt: bAmt };
+    }
+
+    function getVirtualJarBalance(jar, editTx) {
+      let bal = Number(jar.balance) || 0;
+      if (!editTx) return bal;
+      const parts = getExpenseRefundParts(editTx);
+      if (jar.id === parts.primaryJarId) bal += parts.primaryAmt;
+      if (jar.id === parts.borrowJarId) bal += parts.borrowAmt;
+      return bal;
+    }
+
+    function applyExpenseRefund(tx) {
+      const parts = getExpenseRefundParts(tx);
+      if (parts.primaryJarId && parts.primaryAmt > 0) {
+        const pJar = appData.jars.find(j => j.id === parts.primaryJarId);
+        if (pJar) pJar.balance = (Number(pJar.balance) || 0) + parts.primaryAmt;
+      }
+      if (parts.borrowJarId && parts.borrowAmt > 0) {
+        const bJar = appData.jars.find(j => j.id === parts.borrowJarId);
+        if (bJar) bJar.balance = (Number(bJar.balance) || 0) + parts.borrowAmt;
+      }
+    }
+
+    function resetExpenseOverspend() {
+      const box = document.getElementById('overspendBox');
+      if (box && box.style.display !== 'none') {
+        box.style.display = 'none';
+        document.getElementById('expActionsRow').style.display = 'flex';
+      }
+    }
+
+    function populateExpenseJarOptions(selectedJarId, editTx) {
       const spendJars = getSpendJars();
-      document.getElementById('expJarSelect').innerHTML = spendJars.length
+      const sel = document.getElementById('expJarSelect');
+      sel.innerHTML = spendJars.length
         ? spendJars.map(j =>
-            `<option value="${j.id}">${escapeHtml(j.name)} (Còn ${formatVND(j.balance)}đ)</option>`
+            `<option value="${j.id}">${escapeHtml(j.name)} (Còn ${formatVND(getVirtualJarBalance(j, editTx))}đ)</option>`
           ).join('')
         : `<option value="">Chưa có hũ dùng được nào</option>`;
+      if (selectedJarId && spendJars.some(j => j.id === selectedJarId)) {
+        sel.value = selectedJarId;
+      }
+    }
+
+    function openExpenseModal() {
+      document.getElementById('editExpenseId').value = '';
+      document.getElementById('expenseModalTitle').textContent = 'Ghi khoản chi tiêu';
+      document.getElementById('saveExpBtn').textContent = 'Lưu khoản chi';
+      document.getElementById('deleteExpBtn').style.display = 'none';
+      document.getElementById('expDateGroup').style.display = 'none';
+      document.getElementById('expAmount').value = '';
+      document.getElementById('expNote').value = '';
+      document.getElementById('expDate').value = getTodayStr();
+      document.getElementById('overspendBox').style.display = 'none';
+      document.getElementById('expActionsRow').style.display = 'flex';
+      populateExpenseJarOptions(null, null);
       openModal('expenseModal');
+    }
+
+    function openEditExpenseModal(id) {
+      const tx = appData.expenses.find(e => e.id === id && e.type !== 'income');
+      if (!tx) return;
+      document.getElementById('editExpenseId').value = tx.id;
+      document.getElementById('expenseModalTitle').textContent = 'Chỉnh sửa khoản chi';
+      document.getElementById('saveExpBtn').textContent = 'Lưu thay đổi';
+      document.getElementById('deleteExpBtn').style.display = 'inline-flex';
+      document.getElementById('expDateGroup').style.display = 'block';
+      document.getElementById('expAmount').value = formatVND(tx.amount);
+      document.getElementById('expNote').value = tx.note || '';
+      document.getElementById('expDate').value = tx.date || getTodayStr();
+      document.getElementById('overspendBox').style.display = 'none';
+      document.getElementById('expActionsRow').style.display = 'flex';
+      populateExpenseJarOptions(tx.jarId, tx);
+      openModal('expenseModal');
+    }
+
+    function submitExpense() {
+      const editId = document.getElementById('editExpenseId').value;
+      const editTx = editId ? appData.expenses.find(e => e.id === editId && e.type !== 'income') : null;
+      const amount = parseVND(document.getElementById('expAmount').value);
+      const jarId = document.getElementById('expJarSelect').value;
+      const note = document.getElementById('expNote').value.trim();
+      const dateVal = document.getElementById('expDate').value || getTodayStr();
+      if (amount <= 0 || !jarId) return;
+
+      const jar = appData.jars.find(j => j.id === jarId && !isSavingsJar(j));
+      if (!jar) return;
+
+      const jarAvail = getVirtualJarBalance(jar, editTx);
+
+      if (amount <= jarAvail) {
+        if (editTx) applyExpenseRefund(editTx);
+        jar.balance -= amount;
+
+        if (editTx) {
+          editTx.date = dateVal;
+          editTx.amount = amount;
+          editTx.jarId = jarId;
+          editTx.note = note;
+          editTx.borrowNote = '';
+          editTx.borrowJarId = null;
+          editTx.borrowAmount = 0;
+        } else {
+          appData.expenses.unshift({
+            id: 'exp_' + Date.now(),
+            date: getTodayStr(),
+            amount,
+            jarId,
+            note,
+            borrowNote: ''
+          });
+        }
+        saveData();
+        closeModal('expenseModal');
+        renderMoneyTab();
+        if (editTx) showToast('Đã cập nhật khoản chi');
+      } else {
+        const deficit = amount - jarAvail;
+        const otherJars = getSpendJars().filter(j => j.id !== jarId && getVirtualJarBalance(j, editTx) >= deficit);
+        document.getElementById('overspendBox').style.display = 'block';
+        document.getElementById('expActionsRow').style.display = 'none';
+
+        if (!otherJars.length) {
+          document.getElementById('overspendMsg').textContent =
+            `Hũ "${jar.name}" thiếu ${formatVND(deficit)}đ và không có hũ dùng được nào đủ bù số tiền này!`;
+          document.getElementById('borrowJarSelect').innerHTML = `<option value="">Không đủ số dư ở các hũ dùng được</option>`;
+        } else {
+          document.getElementById('overspendMsg').textContent =
+            `Cảnh báo lấn hũ: Hũ "${jar.name}" chỉ còn ${formatVND(jarAvail)}đ (thiếu ${formatVND(deficit)}đ).`;
+          document.getElementById('borrowJarSelect').innerHTML = otherJars.map(j =>
+            `<option value="${j.id}">Rút bù từ hũ ${escapeHtml(j.name)} (Còn ${formatVND(getVirtualJarBalance(j, editTx))}đ)</option>`
+          ).join('');
+        }
+      }
+    }
+
+    function confirmBorrowExpense() {
+      const editId = document.getElementById('editExpenseId').value;
+      const editTx = editId ? appData.expenses.find(e => e.id === editId && e.type !== 'income') : null;
+      const amount = parseVND(document.getElementById('expAmount').value);
+      const jarId = document.getElementById('expJarSelect').value;
+      const borrowJarId = document.getElementById('borrowJarSelect').value;
+      const note = document.getElementById('expNote').value.trim();
+      const dateVal = document.getElementById('expDate').value || getTodayStr();
+      if (!borrowJarId || amount <= 0) return;
+
+      const jar = appData.jars.find(j => j.id === jarId && !isSavingsJar(j));
+      const borrowJar = appData.jars.find(j => j.id === borrowJarId && !isSavingsJar(j));
+      if (!jar || !borrowJar) return;
+
+      const jarAvail = getVirtualJarBalance(jar, editTx);
+      const borrowAvail = getVirtualJarBalance(borrowJar, editTx);
+      const deficit = amount - jarAvail;
+      if (deficit <= 0 || borrowAvail < deficit) return;
+
+      if (editTx) applyExpenseRefund(editTx);
+
+      jar.balance = 0;
+      borrowJar.balance -= deficit;
+
+      if (editTx) {
+        editTx.date = dateVal;
+        editTx.amount = amount;
+        editTx.jarId = jarId;
+        editTx.note = note;
+        editTx.borrowNote = `Bù ${formatVND(deficit)}đ từ ${borrowJar.name}`;
+        editTx.borrowJarId = borrowJarId;
+        editTx.borrowAmount = deficit;
+      } else {
+        appData.expenses.unshift({
+          id: 'exp_' + Date.now(),
+          date: getTodayStr(),
+          amount,
+          jarId,
+          note,
+          borrowNote: `Bù ${formatVND(deficit)}đ từ ${borrowJar.name}`,
+          borrowJarId,
+          borrowAmount: deficit
+        });
+      }
+
+      saveData();
+      closeModal('expenseModal');
+      renderMoneyTab();
+      if (editTx) showToast('Đã cập nhật khoản chi');
+    }
+
+    function openDeleteExpenseModal(id) {
+      const tx = appData.expenses.find(e => e.id === id && e.type !== 'income');
+      if (!tx) return;
+      pendingDeleteExpenseId = id;
+      const jar = appData.jars.find(j => j.id === tx.jarId);
+      const msgEl = document.getElementById('deleteExpenseMsg');
+      msgEl.textContent = `Bạn có chắc muốn xóa khoản chi "${tx.note || 'Khoản chi'}" (-${formatVND(tx.amount)}đ)?` +
+        (jar ? ` Số tiền sẽ được hoàn lại vào hũ tương ứng.` : '');
+      openModal('confirmDeleteExpenseModal');
+    }
+
+    function requestDeleteExpenseFromModal() {
+      const id = document.getElementById('editExpenseId').value;
+      if (!id) return;
+      closeModal('expenseModal');
+      openDeleteExpenseModal(id);
+    }
+
+    function confirmDeleteExpense() {
+      if (!pendingDeleteExpenseId) return;
+      const tx = appData.expenses.find(e => e.id === pendingDeleteExpenseId && e.type !== 'income');
+      if (tx) {
+        applyExpenseRefund(tx);
+        appData.expenses = appData.expenses.filter(e => e.id !== pendingDeleteExpenseId);
+        saveData();
+      }
+      pendingDeleteExpenseId = null;
+      closeModal('confirmDeleteExpenseModal');
+      renderMoneyTab();
+      showToast('Đã xóa khoản chi');
     }
 
     function submitExpense() {
