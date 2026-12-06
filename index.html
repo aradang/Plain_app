@@ -2070,6 +2070,29 @@
         <button class="btn" style="flex:1;" onclick="closeModal('confirmDeleteModal')">Hủy</button>
         <button class="btn btn-red" style="flex:1;" onclick="confirmDeleteSession()">Xóa buổi</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Quản lý Tag -->
+  <div id="tagModal" class="modal-backdrop" onclick="backdropClose(event, 'tagModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>Quản lý Tag công việc</strong>
+        <button class="btn btn-xs" onclick="closeModal('tagModal')">Đóng</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tên Tag mới</label>
+        <input id="newTagName" class="input" type="text" placeholder="VD: Job phụ, Cá nhân, Học tập..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Chọn màu đơn (chọn sẵn hoặc tự phối màu)</label>
+        <div id="tagColorSwatches" class="color-swatches"></div>
+      </div>
+      <button class="btn btn-primary" style="width:100%; margin-bottom:12px;" onclick="createTag()">+ Thêm Tag</button>
+      <div id="existingTagsList"></div>
+    </div>
+  </div>
+
   <!-- MODAL: Ghi / Chỉnh sửa khoản chi & Chống lấn hũ -->
   <div id="expenseModal" class="modal-backdrop" onclick="backdropClose(event, 'expenseModal')">
     <div class="modal-sheet">
@@ -4378,79 +4401,6 @@
       closeModal('confirmDeleteExpenseModal');
       renderMoneyTab();
       showToast('Đã xóa khoản chi');
-    }
-
-    function submitExpense() {
-      const amount = parseVND(document.getElementById('expAmount').value);
-      const jarId = document.getElementById('expJarSelect').value;
-      const note = document.getElementById('expNote').value.trim();
-      if (amount <= 0 || !jarId) return;
-
-      const jar = appData.jars.find(j => j.id === jarId && !isSavingsJar(j));
-      if (!jar) return;
-
-      if (amount <= jar.balance) {
-        jar.balance -= amount;
-        appData.expenses.unshift({
-          id: 'exp_' + Date.now(),
-          date: getTodayStr(),
-          amount,
-          jarId,
-          note,
-          borrowNote: ''
-        });
-        saveData();
-        closeModal('expenseModal');
-        renderMoneyTab();
-      } else {
-        const deficit = amount - jar.balance;
-        const otherJars = getSpendJars().filter(j => j.id !== jarId && j.balance >= deficit);
-        document.getElementById('overspendBox').style.display = 'block';
-        document.getElementById('saveExpBtn').style.display = 'none';
-
-        if (!otherJars.length) {
-          document.getElementById('overspendMsg').textContent =
-            `Hũ "${jar.name}" thiếu ${formatVND(deficit)}đ và không có hũ dùng được nào đủ bù số tiền này!`;
-          document.getElementById('borrowJarSelect').innerHTML = `<option value="">Không đủ số dư ở các hũ dùng được</option>`;
-        } else {
-          document.getElementById('overspendMsg').textContent =
-            `Cảnh báo lấn hũ: Hũ "${jar.name}" chỉ còn ${formatVND(jar.balance)}đ (thiếu ${formatVND(deficit)}đ).`;
-          document.getElementById('borrowJarSelect').innerHTML = otherJars.map(j =>
-            `<option value="${j.id}">Rút bù từ hũ ${escapeHtml(j.name)} (Còn ${formatVND(j.balance)}đ)</option>`
-          ).join('');
-        }
-      }
-    }
-
-    function confirmBorrowExpense() {
-      const amount = parseVND(document.getElementById('expAmount').value);
-      const jarId = document.getElementById('expJarSelect').value;
-      const borrowJarId = document.getElementById('borrowJarSelect').value;
-      const note = document.getElementById('expNote').value.trim();
-      if (!borrowJarId) return;
-
-      const jar = appData.jars.find(j => j.id === jarId && !isSavingsJar(j));
-      const borrowJar = appData.jars.find(j => j.id === borrowJarId && !isSavingsJar(j));
-      if (!jar || !borrowJar) return;
-
-      const deficit = amount - jar.balance;
-      if (borrowJar.balance < deficit) return;
-
-      jar.balance = 0;
-      borrowJar.balance -= deficit;
-
-      appData.expenses.unshift({
-        id: 'exp_' + Date.now(),
-        date: getTodayStr(),
-        amount,
-        jarId,
-        note,
-        borrowNote: `Bù ${formatVND(deficit)}đ từ ${borrowJar.name}`
-      });
-
-      saveData();
-      closeModal('expenseModal');
-      renderMoneyTab();
     }
 
     function applyJarEditLockUI() {
