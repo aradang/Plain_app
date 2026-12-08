@@ -235,12 +235,14 @@
       font-size: 12px;
       padding: 5px 10px;
       border-radius: 8px;
+      white-space: nowrap;
     }
 
     .btn-xs {
       font-size: 11px;
       padding: 4px 8px;
       border-radius: 6px;
+      white-space: nowrap;
     }
 
     /* Khung từng tab */
@@ -331,18 +333,38 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: nowrap;
+      gap: 4px;
       margin-bottom: 8px;
     }
 
+    .smart-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .smart-top .btn-xs {
+      white-space: nowrap;
+      font-size: 10px;
+      padding: 4px 6px;
+      flex-shrink: 0;
+    }
+
     .mode-pill {
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 3px 6px;
       border-radius: 999px;
       background: #ffffff;
       border: 1px solid var(--border);
       color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex-shrink: 1;
     }
 
     .smart-main {
@@ -1478,6 +1500,32 @@
       cursor: not-allowed;
     }
 
+    .prio-btn {
+      white-space: nowrap;
+      padding: 5px 2px;
+      font-size: 11px;
+    }
+
+    .list-date-group-header {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 8px 2px 4px;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .list-date-group-header:first-child {
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    .list-date-group-header.overdue {
+      color: var(--red-text);
+    }
+
     .sidebar-brand {
       display: none;
     }
@@ -1558,7 +1606,7 @@
       /* Tab 1: Đồng hồ trái - Lịch phải */
       #view-calendar.active {
         display: grid;
-        grid-template-columns: 350px 1fr;
+        grid-template-columns: 375px 1fr;
         gap: 20px;
         align-items: start;
       }
@@ -1650,7 +1698,7 @@
       <div id="smartCountdownCard" class="smart-card">
         <div class="smart-top">
           <span id="smartModeLabel" class="mode-pill">Chế độ Ban ngày</span>
-          <div style="display:flex; gap:6px;">
+          <div class="smart-top-actions">
             <button id="previewToggleBtn" class="btn btn-xs" onclick="cycleCountdownPreview()">Xem thử: Tự động</button>
             <button class="btn btn-xs" onclick="openScheduleModal()">Cài giờ</button>
           </div>
@@ -1755,24 +1803,29 @@
           <input id="newTaskTitle" class="input" type="text" placeholder="Tên việc cần làm (job phụ, cá nhân...)" />
         </div>
 
+        <div class="form-group">
+          <label class="form-label">Tag phân loại</label>
+          <select id="newTaskTag" class="select"></select>
+        </div>
+
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:8px;">
           <div>
-            <label class="form-label">Tag phân loại</label>
-            <select id="newTaskTag" class="select"></select>
+            <label class="form-label">Ngày deadline</label>
+            <input id="newTaskDate" class="input" type="date" />
           </div>
           <div>
-            <label class="form-label">Deadline</label>
-            <input id="newTaskDate" class="input" type="date" />
+            <label class="form-label">Giờ (tùy chọn)</label>
+            <input id="newTaskTime" class="input" type="time" />
           </div>
         </div>
 
         <div class="form-group">
           <label class="form-label">Mức độ ưu tiên</label>
-          <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:6px;" id="prioSelector">
-            <button type="button" class="btn btn-xs" data-prio="high" style="border-color:#ef4444; color:#dc2626;" onclick="selectNewPrio('high')">Cao</button>
-            <button type="button" class="btn btn-xs" data-prio="med" style="border-color:#f59e0b; color:#d97706;" onclick="selectNewPrio('med')">Trung bình</button>
-            <button type="button" class="btn btn-xs" data-prio="low" style="border-color:#3b82f6; color:#2563eb;" onclick="selectNewPrio('low')">Thấp</button>
-            <button type="button" class="btn btn-xs" data-prio="none" style="border-color:#94a3b8; color:#475569;" onclick="selectNewPrio('none')">Thường</button>
+          <div style="display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:5px;" id="prioSelector">
+            <button type="button" class="btn btn-xs prio-btn" data-prio="high" style="border-color:#ef4444; color:#dc2626;" onclick="selectNewPrio('high')">Cao</button>
+            <button type="button" class="btn btn-xs prio-btn" data-prio="med" style="border-color:#f59e0b; color:#d97706;" onclick="selectNewPrio('med')">Trung bình</button>
+            <button type="button" class="btn btn-xs prio-btn" data-prio="low" style="border-color:#3b82f6; color:#2563eb;" onclick="selectNewPrio('low')">Thấp</button>
+            <button type="button" class="btn btn-xs prio-btn" data-prio="none" style="border-color:#94a3b8; color:#475569;" onclick="selectNewPrio('none')">Thường</button>
           </div>
         </div>
 
@@ -2090,6 +2143,48 @@
       </div>
       <button class="btn btn-primary" style="width:100%; margin-bottom:12px;" onclick="createTag()">+ Thêm Tag</button>
       <div id="existingTagsList"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Chỉnh sửa công việc -->
+  <div id="editTaskModal" class="modal-backdrop" onclick="backdropClose(event, 'editTaskModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>Chỉnh sửa công việc</strong>
+        <button class="btn btn-xs" onclick="closeModal('editTaskModal')">Đóng</button>
+      </div>
+      <input type="hidden" id="editTaskId" />
+      <div class="form-group">
+        <label class="form-label">Tên công việc</label>
+        <input id="editTaskTitle" class="input" type="text" placeholder="Tên việc cần làm..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tag phân loại</label>
+        <select id="editTaskTag" class="select"></select>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; margin-bottom:10px;">
+        <div>
+          <label class="form-label">Ngày deadline</label>
+          <input id="editTaskDate" class="input" type="date" />
+        </div>
+        <div>
+          <label class="form-label">Giờ (tùy chọn)</label>
+          <input id="editTaskTime" class="input" type="time" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mức độ ưu tiên</label>
+        <div style="display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:5px;" id="editPrioSelector">
+          <button type="button" class="btn btn-xs prio-btn" data-prio="high" onclick="selectEditPrio('high')">Cao</button>
+          <button type="button" class="btn btn-xs prio-btn" data-prio="med" onclick="selectEditPrio('med')">Trung bình</button>
+          <button type="button" class="btn btn-xs prio-btn" data-prio="low" onclick="selectEditPrio('low')">Thấp</button>
+          <button type="button" class="btn btn-xs prio-btn" data-prio="none" onclick="selectEditPrio('none')">Thường</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-red" onclick="deleteTaskFromEditModal()">Xóa</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveTaskEdit()">Lưu thay đổi</button>
+      </div>
     </div>
   </div>
 
@@ -2429,6 +2524,7 @@
     let selectedCalDate = null;
     let countdownPreviewMode = 'auto';
     let newTaskPrio = 'med';
+    let editTaskPrio = 'med';
     let activeTaskTagFilter = 'all';
     let selectedNewTagColor = SOLID_COLORS[0];
     let selectedJarColor = SOLID_COLORS[0];
@@ -2999,7 +3095,8 @@
           content += `<div style="font-size:12px; margin-bottom:6px;"><strong style="color:var(--green-text);">● Tập luyện:</strong> ${workouts.map(w => escapeHtml(w.sessionName + (w.summary ? ' (' + w.summary + ')' : ''))).join('; ')}</div>`;
         }
         if (tasks.length) {
-          content += `<div style="font-size:12px; margin-bottom:6px;"><strong style="color:var(--blue-text);">▬ Công việc:</strong> ${tasks.map(t => (t.done ? '✓ ' : '') + escapeHtml(t.title)).join(', ')}</div>`;
+          const sortedDayTasks = tasks.slice().sort((a, b) => (a.deadlineTime || '99:99').localeCompare(b.deadlineTime || '99:99'));
+          content += `<div style="font-size:12px; margin-bottom:6px;"><strong style="color:var(--blue-text);">▬ Công việc:</strong> ${sortedDayTasks.map(t => (t.done ? '✓ ' : '') + (t.deadlineTime ? `[${escapeHtml(t.deadlineTime)}] ` : '') + escapeHtml(t.title)).join(', ')}</div>`;
         }
         if (exps.length) {
           const txText = exps.map(e => {
@@ -3605,8 +3702,7 @@
     }
 
     // ================= TAB 3: CÔNG VIỆC =================
-    function selectNewPrio(prio) {
-      newTaskPrio = prio;
+    function applyPrioSelectorUI(containerId, activePrio) {
       const styles = {
         high: { bg: '#ef4444', fg: '#ffffff', bd: '#ef4444' },
         med:  { bg: '#f59e0b', fg: '#ffffff', bd: '#f59e0b' },
@@ -3614,29 +3710,80 @@
         none: { bg: '#64748b', fg: '#ffffff', bd: '#64748b' }
       };
       const defaults = {
-        high: { bg: '#ffffff', fg: '#dc2626', bd: '#ef4444' },
-        med:  { bg: '#ffffff', fg: '#d97706', bd: '#f59e0b' },
-        low:  { bg: '#ffffff', fg: '#2563eb', bd: '#3b82f6' },
-        none: { bg: '#ffffff', fg: '#475569', bd: '#94a3b8' }
+        high: { bg: 'var(--surface)', fg: '#dc2626', bd: '#ef4444' },
+        med:  { bg: 'var(--surface)', fg: '#d97706', bd: '#f59e0b' },
+        low:  { bg: 'var(--surface)', fg: '#2563eb', bd: '#3b82f6' },
+        none: { bg: 'var(--surface)', fg: 'var(--text-muted)', bd: '#94a3b8' }
       };
-      document.querySelectorAll('#prioSelector button').forEach(btn => {
+      document.querySelectorAll(`#${containerId} button`).forEach(btn => {
         const p = btn.dataset.prio;
-        const st = p === prio ? styles[p] : defaults[p];
+        const st = p === activePrio ? styles[p] : defaults[p];
         btn.style.background = st.bg;
         btn.style.color = st.fg;
         btn.style.borderColor = st.bd;
       });
     }
 
-    function formatDeadlineLabel(dateStr) {
-      if (!dateStr) return '';
+    function selectNewPrio(prio) {
+      newTaskPrio = prio;
+      applyPrioSelectorUI('prioSelector', prio);
+    }
+
+    function selectEditPrio(prio) {
+      editTaskPrio = prio;
+      applyPrioSelectorUI('editPrioSelector', prio);
+    }
+
+    function getOffsetDateStr(offsetDays) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return formatLocalDateStr(d);
+    }
+
+    function getCurrentHHMM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function isTaskOverdue(t, today, nowHHMM) {
+      if (t.done || !t.deadline) return false;
+      if (t.deadline < today) return true;
+      if (t.deadline === today && t.deadlineTime && t.deadlineTime < nowHHMM) return true;
+      return false;
+    }
+
+    function formatDateGroupLabel(dateStr) {
+      if (!dateStr) return 'Chưa đặt ngày';
       const today = getTodayStr();
-      if (dateStr === today) return { text: 'Hôm nay', overdue: false };
+      const tomorrow = getOffsetDateStr(1);
+      const yesterday = getOffsetDateStr(-1);
       const [y, m, d] = dateStr.split('-');
-      return {
-        text: `${d}/${m}`,
-        overdue: dateStr < today
-      };
+      if (dateStr === today) return `Hôm nay • ${d}/${m}`;
+      if (dateStr === tomorrow) return `Ngày mai • ${d}/${m}`;
+      if (dateStr === yesterday) return `Hôm qua • ${d}/${m}`;
+      const dt = new Date(`${dateStr}T00:00:00`);
+      const weekdays = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+      const wd = isNaN(dt.getTime()) ? '' : `${weekdays[dt.getDay()]}, `;
+      return `${wd}${d}/${m}/${y}`;
+    }
+
+    function formatDeadlineLabel(dateStr, timeStr) {
+      if (!dateStr && !timeStr) return '';
+      const today = getTodayStr();
+      const tomorrow = getOffsetDateStr(1);
+      const nowHHMM = getCurrentHHMM();
+      let baseText = '';
+      if (dateStr) {
+        if (dateStr === today) baseText = 'Hôm nay';
+        else if (dateStr === tomorrow) baseText = 'Ngày mai';
+        else {
+          const [y, m, d] = dateStr.split('-');
+          baseText = `${d}/${m}`;
+        }
+      }
+      const text = baseText && timeStr ? `${baseText} • ${timeStr}` : (baseText || timeStr);
+      const overdue = !!dateStr && (dateStr < today || (dateStr === today && !!timeStr && timeStr < nowHHMM));
+      return { text, overdue };
     }
 
     function renderTasksTab() {
@@ -3658,11 +3805,21 @@
       `).join('');
       filterBar.innerHTML = filterHtml;
 
+      // Sắp xếp theo thứ tự thời gian cần giải quyết (ngày -> giờ -> độ ưu tiên), việc xong xếp dưới
       const prioRank = { high: 1, med: 2, low: 3, none: 4 };
       const filtered = appData.tasks
         .filter(t => activeTaskTagFilter === 'all' || t.tagId === activeTaskTagFilter)
+        .slice()
         .sort((a, b) => {
           if (a.done !== b.done) return a.done ? 1 : -1;
+          const dateA = a.deadline || '9999-99-99';
+          const dateB = b.deadline || '9999-99-99';
+          if (dateA !== dateB) {
+            return a.done ? dateB.localeCompare(dateA) : dateA.localeCompare(dateB);
+          }
+          const timeA = a.deadlineTime || '99:99';
+          const timeB = b.deadlineTime || '99:99';
+          if (timeA !== timeB) return timeA.localeCompare(timeB);
           return (prioRank[a.prio] || 4) - (prioRank[b.prio] || 4);
         });
 
@@ -3673,25 +3830,59 @@
       }
 
       const prioText = { high: 'Cao', med: 'Trung bình', low: 'Thấp', none: 'Thường' };
+      const today = getTodayStr();
+      const nowHHMM = getCurrentHHMM();
+      let html = '';
+      let lastGroupKey = null;
 
-      listEl.innerHTML = filtered.map(t => {
+      filtered.forEach(t => {
+        const overdueFlag = isTaskOverdue(t, today, nowHHMM);
+        let groupKey = '';
+        let groupLabel = '';
+        let groupClass = '';
+
+        if (t.done) {
+          groupKey = '__done__';
+          groupLabel = 'Đã hoàn thành';
+        } else if (overdueFlag) {
+          groupKey = '__overdue__';
+          groupLabel = 'Quá hạn';
+          groupClass = 'overdue';
+        } else if (!t.deadline) {
+          groupKey = '__nodate__';
+          groupLabel = 'Chưa đặt ngày';
+        } else {
+          groupKey = t.deadline;
+          groupLabel = formatDateGroupLabel(t.deadline);
+        }
+
+        if (groupKey !== lastGroupKey) {
+          html += `<div class="list-date-group-header ${groupClass}"><span>${escapeHtml(groupLabel)}</span></div>`;
+          lastGroupKey = groupKey;
+        }
+
         const tag = appData.tags.find(tg => tg.id === t.tagId) || { name: 'Chung', color: '#64748b' };
-        const dl = formatDeadlineLabel(t.deadline);
-        return `
+        const dl = formatDeadlineLabel(t.deadline, t.deadlineTime);
+        html += `
           <div class="task-item prio-${t.prio} ${t.done ? 'completed' : ''}">
             <button class="prio-circle ${t.prio}" onclick="toggleTaskDone('${t.id}')">${t.done ? '✓' : ''}</button>
             <div style="flex:1; min-width:0;">
-              <div class="task-title" style="font-size:13px; font-weight:600;">${escapeHtml(t.title)}</div>
+              <div class="task-title" style="font-size:13px; font-weight:600; word-break:break-word;">${escapeHtml(t.title)}</div>
               <div class="task-meta-row">
                 <span class="prio-pill ${t.prio}">${prioText[t.prio] || 'Thường'}</span>
                 <span class="task-tag-badge" style="background:${tag.color};">${escapeHtml(tag.name)}</span>
-                ${dl ? `<span class="task-deadline-text ${dl.overdue && !t.done ? 'overdue' : ''}">${dl.text}</span>` : ''}
+                ${dl ? `<span class="task-deadline-text ${dl.overdue && !t.done ? 'overdue' : ''}">${escapeHtml(dl.text)}</span>` : ''}
               </div>
             </div>
-            <button class="btn btn-xs" onclick="deleteTask('${t.id}')">✕</button>
+            <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+              <button class="btn btn-xs" style="padding:3px 6px;" title="Chỉnh sửa công việc" onclick="openEditTaskModal('${t.id}')">✎</button>
+              <button class="btn btn-xs" style="padding:3px 6px;" title="Xóa công việc" onclick="deleteTask('${t.id}')">✕</button>
+            </div>
           </div>
         `;
-      }).join('');
+      });
+
+      listEl.innerHTML = html;
     }
 
     function setTaskFilter(tagId) {
@@ -3705,6 +3896,7 @@
       if (!title) return;
       const tagId = document.getElementById('newTaskTag').value;
       const deadline = document.getElementById('newTaskDate').value;
+      const deadlineTime = document.getElementById('newTaskTime').value || '';
 
       appData.tasks.unshift({
         id: 'tk_' + Date.now(),
@@ -3712,11 +3904,54 @@
         tagId,
         prio: newTaskPrio,
         deadline,
+        deadlineTime,
         done: false
       });
       titleEl.value = '';
+      document.getElementById('newTaskTime').value = '';
       saveData();
       renderTasksTab();
+    }
+
+    function openEditTaskModal(id) {
+      const t = appData.tasks.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('editTaskId').value = t.id;
+      document.getElementById('editTaskTitle').value = t.title || '';
+      const tagSelect = document.getElementById('editTaskTag');
+      tagSelect.innerHTML = appData.tags.map(tg => `<option value="${tg.id}">${escapeHtml(tg.name)}</option>`).join('');
+      if (appData.tags.some(tg => tg.id === t.tagId)) {
+        tagSelect.value = t.tagId;
+      }
+      document.getElementById('editTaskDate').value = t.deadline || '';
+      document.getElementById('editTaskTime').value = t.deadlineTime || '';
+      selectEditPrio(t.prio || 'med');
+      openModal('editTaskModal');
+    }
+
+    function saveTaskEdit() {
+      const id = document.getElementById('editTaskId').value;
+      const title = document.getElementById('editTaskTitle').value.trim();
+      if (!id || !title) return;
+      const t = appData.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.title = title;
+      t.tagId = document.getElementById('editTaskTag').value;
+      t.deadline = document.getElementById('editTaskDate').value || '';
+      t.deadlineTime = document.getElementById('editTaskTime').value || '';
+      t.prio = editTaskPrio;
+      saveData();
+      closeModal('editTaskModal');
+      renderTasksTab();
+      showToast('Đã cập nhật công việc');
+    }
+
+    function deleteTaskFromEditModal() {
+      const id = document.getElementById('editTaskId').value;
+      if (!id) return;
+      closeModal('editTaskModal');
+      deleteTask(id);
+      showToast('Đã xóa công việc');
     }
 
     function toggleTaskDone(id) {
@@ -3904,14 +4139,36 @@
       if (!appData.expenses.length) {
         expList.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center;">Chưa có giao dịch thu chi nào được ghi.</div>`;
       } else {
-        expList.innerHTML = appData.expenses.slice(0, 10).map(e => {
+        const getTxTs = (tx, idx) => {
+          const m = String(tx.id || '').match(/_(\d+)$/);
+          return m ? parseInt(m[1], 10) : idx;
+        };
+        const sortedExpenses = appData.expenses
+          .map((e, idx) => ({ e, idx }))
+          .sort((a, b) => {
+            const dA = a.e.date || '';
+            const dB = b.e.date || '';
+            if (dA !== dB) return dB.localeCompare(dA);
+            return getTxTs(b.e, b.idx) - getTxTs(a.e, a.idx);
+          })
+          .map(x => x.e)
+          .slice(0, 15);
+
+        let expHtml = '';
+        let lastExpDate = null;
+        sortedExpenses.forEach(e => {
+          const dKey = e.date || '';
+          if (dKey !== lastExpDate) {
+            expHtml += `<div class="list-date-group-header"><span>${escapeHtml(formatDateGroupLabel(dKey))}</span></div>`;
+            lastExpDate = dKey;
+          }
           const jar = appData.jars.find(j => j.id === e.jarId);
           const isIncome = e.type === 'income';
-          return `
+          expHtml += `
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--border); font-size:12px;">
               <div style="min-width:0; flex:1;">
                 <div style="font-weight:600; word-break:break-word;">${escapeHtml(e.note || (isIncome ? 'Khoản thu' : 'Khoản chi'))}</div>
-                <div style="font-size:11px; color:var(--text-muted);">${e.date.slice(5).replace('-', '/')} • Hũ ${escapeHtml(jar ? jar.name : 'Đã xóa')}${e.borrowNote ? ' (' + escapeHtml(e.borrowNote) + ')' : ''}</div>
+                <div style="font-size:11px; color:var(--text-muted);">Hũ ${escapeHtml(jar ? jar.name : 'Đã xóa')}${e.borrowNote ? ' (' + escapeHtml(e.borrowNote) + ')' : ''}</div>
               </div>
               <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
                 <strong class="${isIncome ? 'tx-income' : 'tx-expense'}">${isIncome ? '+' : '-'}${formatVND(e.amount)}đ</strong>
@@ -3925,7 +4182,8 @@
               </div>
             </div>
           `;
-        }).join('');
+        });
+        expList.innerHTML = expHtml;
       }
     }
 
