@@ -536,6 +536,66 @@
       border-top: 1px solid var(--border);
     }
 
+    .drawer-task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .drawer-task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .drawer-task-check {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 2px solid var(--blue);
+      background: var(--surface);
+      color: #ffffff;
+      flex-shrink: 0;
+      margin-top: 1px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .drawer-task-check.high { border-color: #ef4444; }
+    .drawer-task-check.med  { border-color: #f59e0b; }
+    .drawer-task-check.low  { border-color: #3b82f6; }
+    .drawer-task-check.none { border-color: #94a3b8; }
+
+    .drawer-task-row.done .drawer-task-check {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .drawer-task-row.done .drawer-task-text {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .drawer-task-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue-text);
+      margin-right: 4px;
+    }
+
+    .drawer-task-row.done .drawer-task-time {
+      color: var(--text-muted);
+    }
+
     /* Khối tập luyện liền mạch */
     .unified-workout {
       background: var(--surface);
@@ -3181,7 +3241,20 @@
         }
         if (tasks.length) {
           const sortedDayTasks = tasks.slice().sort((a, b) => (a.deadlineTime || '99:99').localeCompare(b.deadlineTime || '99:99'));
-          content += `<div style="font-size:12px; margin-bottom:6px;"><strong style="color:var(--blue-text);">▬ Công việc:</strong> ${sortedDayTasks.map(t => (t.done ? '✓ ' : '') + (t.deadlineTime ? `[${escapeHtml(t.deadlineTime)}] ` : '') + escapeHtml(t.title)).join(', ')}</div>`;
+          const tasksRowsHtml = sortedDayTasks.map(t => `
+            <div class="drawer-task-row ${t.done ? 'done' : ''}" onclick="toggleTaskDoneFromCalendar('${t.id}')">
+              <span class="drawer-task-check ${escapeHtml(t.prio || 'none')}">${t.done ? '✓' : ''}</span>
+              <div class="drawer-task-text" style="flex:1; min-width:0; word-break:break-word;">
+                ${t.deadlineTime ? `<span class="drawer-task-time">[${escapeHtml(t.deadlineTime)}]</span>` : ''}${escapeHtml(t.title)}
+              </div>
+            </div>
+          `).join('');
+          content += `
+            <div style="font-size:12px; margin-bottom:8px;">
+              <strong style="color:var(--blue-text);">▬ Công việc:</strong>
+              <div class="drawer-task-list">${tasksRowsHtml}</div>
+            </div>
+          `;
         }
         if (exps.length) {
           const txText = exps.map(e => {
@@ -3194,6 +3267,16 @@
         }
       }
       drawer.innerHTML = content;
+    }
+
+    function toggleTaskDoneFromCalendar(id) {
+      const t = appData.tasks.find(x => x.id === id);
+      if (t) {
+        t.done = !t.done;
+        saveData();
+        renderTodaySummaryBox();
+        renderDayDrawer();
+      }
     }
 
     // ================= TAB 2: TẬP LUYỆN & BƯỚC MỒI =================
