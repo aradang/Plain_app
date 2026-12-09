@@ -97,6 +97,11 @@
       color: var(--text);
     }
 
+    body.dark .task-item.completed {
+      background: var(--surface-alt);
+      border-left-color: #475569;
+    }
+
     body.dark .cal-day.today,
     body.dark .subtab-btn.active {
       background: var(--surface-alt);
@@ -811,14 +816,52 @@
     .prio-circle.low  { border-color: #3b82f6; background: #eff6ff; }
     .prio-circle.none { border-color: #94a3b8; background: #f8fafc; }
 
-    .task-item.completed .prio-circle.high { background: #ef4444; }
-    .task-item.completed .prio-circle.med  { background: #f59e0b; }
-    .task-item.completed .prio-circle.low  { background: #3b82f6; }
-    .task-item.completed .prio-circle.none { background: #94a3b8; }
+    .task-item.completed {
+      background: var(--surface-alt);
+      border-left-color: #94a3b8;
+      padding: 8px 10px;
+      opacity: 0.82;
+    }
+
+    .task-item.completed .prio-circle {
+      background: #94a3b8;
+      border-color: #94a3b8;
+    }
+
+    .task-item.completed .prio-pill {
+      background: var(--border);
+      color: var(--text-muted);
+    }
+
+    .task-item.completed .task-tag-badge {
+      background: #94a3b8 !important;
+      color: #ffffff;
+    }
 
     .task-item.completed .task-title {
       text-decoration: line-through;
       color: var(--text-muted);
+    }
+
+    .done-group-toggle {
+      width: 100%;
+      margin-top: 10px;
+      margin-bottom: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .done-group-toggle:active {
+      opacity: 0.8;
     }
 
     .prio-pill {
@@ -2229,14 +2272,17 @@
         <button class="btn btn-xs" onclick="closeModal('tagModal')">Đóng</button>
       </div>
       <div class="form-group">
-        <label class="form-label">Tên Tag mới</label>
+        <label id="tagFormLabel" class="form-label">Tên Tag mới</label>
         <input id="newTagName" class="input" type="text" placeholder="VD: Job phụ, Cá nhân, Học tập..." />
       </div>
       <div class="form-group">
         <label class="form-label">Chọn màu đơn (chọn sẵn hoặc tự phối màu)</label>
         <div id="tagColorSwatches" class="color-swatches"></div>
       </div>
-      <button class="btn btn-primary" style="width:100%; margin-bottom:12px;" onclick="createTag()">+ Thêm Tag</button>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button id="cancelEditTagBtn" type="button" class="btn" style="display:none;" onclick="cancelEditTag()">Hủy</button>
+        <button id="saveTagBtn" class="btn btn-primary" style="flex:1;" onclick="createTag()">+ Thêm Tag</button>
+      </div>
       <div id="existingTagsList"></div>
     </div>
   </div>
@@ -2534,6 +2580,7 @@
   <script>
     // Khóa lưu trữ LocalStorage (giữ nguyên tương thích với dữ liệu cũ)
     const STORAGE_KEY = 'lifeos_v5_data';
+    const SAFE_SNAPSHOT_KEY = 'plain_last_safe_backup';
     const SYNC_CONFIG_KEY = 'plain_gh_sync_config';
     const SYNC_GIST_FILENAME = 'plain-app-sync.json';
     const SYNC_GIST_DESC = 'PLAIN App Sync Data';
@@ -2557,6 +2604,8 @@
       const today = getTodayStr();
       return {
         _updatedAt: 0,
+        _isDefault: true,
+        _deletedIds: {},
         darkMode: false,
         schedule: {
           morningEnabled: true,
@@ -2621,7 +2670,9 @@
     let newTaskPrio = 'med';
     let editTaskPrio = 'med';
     let activeTaskTagFilter = 'all';
+    let isCompletedTasksExpanded = false;
     let selectedNewTagColor = SOLID_COLORS[0];
+    let editingTagId = null;
     let selectedJarColor = SOLID_COLORS[0];
     let textModalAction = '';
     let pieFilterMode = 'month';
@@ -2639,19 +2690,13 @@
         const parsed = JSON.parse(raw);
         const def = getDefaultData();
         const merged = { ...def, ...parsed };
+        merged._isDefault = !!parsed._isDefault;
+        if (!merged._deletedIds || typeof merged._deletedIds !== 'object') {
+          merged._deletedIds = {};
+        }
         merged.schedule = { ...def.schedule, ...(parsed.schedule || {}) };
         if (parsed.schedule && !parsed.schedule.morningTime && parsed.schedule.wakeTime) {
           merged.schedule.morningTime = parsed.schedule.wakeTime;
-        }
-        if (!merged.trackerStartDate) {
-          const logDates = (merged.workoutLogs || []).map(w => w.date).filter(Boolean).sort();
-          merged.trackerStartDate = logDates.length ? logDates[0] : getTodayStr();
-        }
-        if (typeof merged.bestWorkoutStreak !== 'number') {
-          merged.bestWorkoutStreak = 0;
-        }
-        if (!Array.isArray(merged.nothingItems)) {
-          merged.nothingItems = def.nothingItems;
         }
         return merged;
       } catch (e) {
@@ -2659,13 +2704,30 @@
       }
     }
 
+    function recordDeletedId(id) {
+      if (!id) return;
+      if (!appData._deletedIds || typeof appData._deletedIds !== 'object') {
+        appData._deletedIds = {};
+      }
+      const now = Date.now();
+      appData._deletedIds[id] = now;
+      // Tự dọn các dấu xóa cũ hơn 60 ngày để giữ file gọn nhẹ
+      const cutoff = now - 60 * 86400000;
+      Object.keys(appData._deletedIds).forEach(k => {
+        if (appData._deletedIds[k] < cutoff) delete appData._deletedIds[k];
+      });
+    }
+
     function saveData(options = {}) {
       try {
-        if (!options.fromRemote) {
+        if (!options.fromRemote && !options.background) {
           appData._updatedAt = Date.now();
+          if (!options.keepDefaultFlag) {
+            appData._isDefault = false;
+          }
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-        if (!options.fromRemote) {
+        if (!options.fromRemote && !options.background) {
           scheduleGithubPush();
         }
       } catch (e) {
@@ -2766,7 +2828,7 @@
 
     function toggleDarkMode() {
       appData.darkMode = !appData.darkMode;
-      saveData();
+      saveData({ keepDefaultFlag: true });
       applyDarkMode();
     }
 
@@ -3278,6 +3340,7 @@
       const t = appData.tasks.find(x => x.id === id);
       if (t) {
         t.done = !t.done;
+        t._m = Date.now();
         saveData();
         renderTodaySummaryBox();
         renderDayDrawer();
@@ -3304,7 +3367,7 @@
           changed = true;
         }
       }
-      if (changed) saveData();
+      if (changed) saveData({ background: true });
     }
 
     function getCurrentMicroSteps() {
@@ -3382,7 +3445,7 @@
       // Cập nhật kỷ lục chuỗi dài nhất
       if (currentStreak > (appData.bestWorkoutStreak || 0)) {
         appData.bestWorkoutStreak = currentStreak;
-        saveData();
+        saveData({ background: true });
       }
       const bestStreak = Math.max(appData.bestWorkoutStreak || 0, currentStreak);
 
@@ -3715,7 +3778,7 @@
 
     function selectWorkoutSession(id) {
       appData.activeSessionId = id;
-      saveData();
+      saveData({ keepDefaultFlag: true });
       renderWorkoutSessions();
     }
 
@@ -3725,6 +3788,7 @@
     }
 
     function confirmDeleteSession() {
+      recordDeletedId(appData.activeSessionId);
       appData.sessions = appData.sessions.filter(s => s.id !== appData.activeSessionId);
       appData.activeSessionId = appData.sessions.length ? appData.sessions[0].id : null;
       saveData();
@@ -4024,39 +4088,14 @@
       const prioText = { high: 'Cao', med: 'Trung bình', low: 'Thấp', none: 'Thường' };
       const today = getTodayStr();
       const nowHHMM = getCurrentHHMM();
-      let html = '';
-      let lastGroupKey = null;
+      const activeTasks = filtered.filter(t => !t.done);
+      const doneTasks = filtered.filter(t => t.done);
 
-      filtered.forEach(t => {
-        const overdueFlag = isTaskOverdue(t, today, nowHHMM);
-        let groupKey = '';
-        let groupLabel = '';
-        let groupClass = '';
-
-        if (t.done) {
-          groupKey = '__done__';
-          groupLabel = 'Đã hoàn thành';
-        } else if (overdueFlag) {
-          groupKey = '__overdue__';
-          groupLabel = 'Quá hạn';
-          groupClass = 'overdue';
-        } else if (!t.deadline) {
-          groupKey = '__nodate__';
-          groupLabel = 'Chưa đặt ngày';
-        } else {
-          groupKey = t.deadline;
-          groupLabel = formatDateGroupLabel(t.deadline);
-        }
-
-        if (groupKey !== lastGroupKey) {
-          html += `<div class="list-date-group-header ${groupClass}"><span>${escapeHtml(groupLabel)}</span></div>`;
-          lastGroupKey = groupKey;
-        }
-
+      const renderTaskCardHtml = (t) => {
         const tag = appData.tags.find(tg => tg.id === t.tagId) || { name: 'Chung', color: '#64748b' };
         const dl = formatDeadlineLabel(t.deadline, t.deadlineTime);
-        html += `
-          <div class="task-item prio-${t.prio} ${t.done ? 'completed' : ''}" style="${getTaskTagBgVars(tag.color)}">
+        return `
+          <div class="task-item prio-${t.prio} ${t.done ? 'completed' : ''}" style="${t.done ? '' : getTaskTagBgVars(tag.color)}">
             <button class="prio-circle ${t.prio}" onclick="toggleTaskDone('${t.id}')">${t.done ? '✓' : ''}</button>
             <div style="flex:1; min-width:0;">
               <div class="task-title" style="font-size:13px; font-weight:600; word-break:break-word;">${escapeHtml(t.title)}</div>
@@ -4072,9 +4111,56 @@
             </div>
           </div>
         `;
+      };
+
+      let html = '';
+      let lastGroupKey = null;
+
+      activeTasks.forEach(t => {
+        const overdueFlag = isTaskOverdue(t, today, nowHHMM);
+        let groupKey = '';
+        let groupLabel = '';
+        let groupClass = '';
+
+        if (overdueFlag) {
+          groupKey = '__overdue__';
+          groupLabel = 'Quá hạn';
+          groupClass = 'overdue';
+        } else if (!t.deadline) {
+          groupKey = '__nodate__';
+          groupLabel = 'Chưa đặt ngày';
+        } else {
+          groupKey = t.deadline;
+          groupLabel = formatDateGroupLabel(t.deadline);
+        }
+
+        if (groupKey !== lastGroupKey) {
+          html += `<div class="list-date-group-header ${groupClass}"><span>${escapeHtml(groupLabel)}</span></div>`;
+          lastGroupKey = groupKey;
+        }
+        html += renderTaskCardHtml(t);
       });
 
+      if (doneTasks.length) {
+        html += `
+          <button type="button" class="done-group-toggle" onclick="toggleCompletedTasksSection()">
+            <span>Đã hoàn thành (${doneTasks.length})</span>
+            <span>${isCompletedTasksExpanded ? 'Thu gọn ▴' : 'Mở xem ▾'}</span>
+          </button>
+        `;
+        if (isCompletedTasksExpanded) {
+          doneTasks.forEach(t => {
+            html += renderTaskCardHtml(t);
+          });
+        }
+      }
+
       listEl.innerHTML = html;
+    }
+
+    function toggleCompletedTasksSection() {
+      isCompletedTasksExpanded = !isCompletedTasksExpanded;
+      renderTasksTab();
     }
 
     function setTaskFilter(tagId) {
@@ -4097,7 +4183,8 @@
         prio: newTaskPrio,
         deadline,
         deadlineTime,
-        done: false
+        done: false,
+        _m: Date.now()
       });
       titleEl.value = '';
       document.getElementById('newTaskTime').value = '';
@@ -4132,6 +4219,7 @@
       t.deadline = document.getElementById('editTaskDate').value || '';
       t.deadlineTime = document.getElementById('editTaskTime').value || '';
       t.prio = editTaskPrio;
+      t._m = Date.now();
       saveData();
       closeModal('editTaskModal');
       renderTasksTab();
@@ -4150,23 +4238,54 @@
       const t = appData.tasks.find(x => x.id === id);
       if (t) {
         t.done = !t.done;
+        t._m = Date.now();
         saveData();
         renderTasksTab();
       }
     }
 
     function deleteTask(id) {
+      recordDeletedId(id);
       appData.tasks = appData.tasks.filter(x => x.id !== id);
       saveData();
       renderTasksTab();
     }
 
     function openTagModal() {
+      editingTagId = null;
+      document.getElementById('newTagName').value = '';
+      selectedNewTagColor = SOLID_COLORS[0];
       renderTagModalContent();
       openModal('tagModal');
     }
 
+    function startEditTag(id) {
+      const tag = appData.tags.find(t => t.id === id);
+      if (!tag) return;
+      editingTagId = tag.id;
+      const inp = document.getElementById('newTagName');
+      inp.value = tag.name;
+      selectedNewTagColor = tag.color;
+      renderTagModalContent();
+      inp.focus();
+    }
+
+    function cancelEditTag() {
+      editingTagId = null;
+      document.getElementById('newTagName').value = '';
+      selectedNewTagColor = SOLID_COLORS[0];
+      renderTagModalContent();
+    }
+
     function renderTagModalContent() {
+      const isEditing = !!editingTagId;
+      const lbl = document.getElementById('tagFormLabel');
+      const saveBtn = document.getElementById('saveTagBtn');
+      const cancelBtn = document.getElementById('cancelEditTagBtn');
+      if (lbl) lbl.textContent = isEditing ? 'Chỉnh sửa tên Tag' : 'Tên Tag mới';
+      if (saveBtn) saveBtn.textContent = isEditing ? 'Lưu thay đổi' : '+ Thêm Tag';
+      if (cancelBtn) cancelBtn.style.display = isEditing ? 'inline-flex' : 'none';
+
       const isCustom = !SOLID_COLORS.includes(selectedNewTagColor);
       document.getElementById('tagColorSwatches').innerHTML = SOLID_COLORS.map(c => `
         <div class="swatch ${c === selectedNewTagColor ? 'active' : ''}" style="background:${c};" onclick="selectedNewTagColor='${c}'; renderTagModalContent();"></div>
@@ -4178,9 +4297,12 @@
       `;
 
       document.getElementById('existingTagsList').innerHTML = appData.tags.map(t => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--border);">
           <span class="task-tag-badge" style="background:${t.color};">${escapeHtml(t.name)}</span>
-          ${appData.tags.length > 1 ? `<button class="btn btn-xs" onclick="deleteTag('${t.id}')">Xóa</button>` : ''}
+          <div style="display:flex; gap:5px;">
+            <button class="btn btn-xs ${editingTagId === t.id ? 'btn-primary' : ''}" onclick="startEditTag('${t.id}')">Sửa</button>
+            ${appData.tags.length > 1 ? `<button class="btn btn-xs" onclick="deleteTag('${t.id}')">Xóa</button>` : ''}
+          </div>
         </div>
       `).join('');
     }
@@ -4188,10 +4310,27 @@
     function createTag() {
       const name = document.getElementById('newTagName').value.trim();
       if (!name) return;
+      if (editingTagId) {
+        const tag = appData.tags.find(t => t.id === editingTagId);
+        if (tag) {
+          tag.name = name;
+          tag.color = selectedNewTagColor;
+          tag._m = Date.now();
+        }
+        editingTagId = null;
+        document.getElementById('newTagName').value = '';
+        selectedNewTagColor = SOLID_COLORS[0];
+        saveData();
+        renderTagModalContent();
+        renderTasksTab();
+        showToast('Đã cập nhật Tag');
+        return;
+      }
       appData.tags.push({
         id: 'tag_' + Date.now(),
         name,
-        color: selectedNewTagColor
+        color: selectedNewTagColor,
+        _m: Date.now()
       });
       document.getElementById('newTagName').value = '';
       saveData();
@@ -4200,6 +4339,12 @@
     }
 
     function deleteTag(id) {
+      if (editingTagId === id) {
+        editingTagId = null;
+        document.getElementById('newTagName').value = '';
+        selectedNewTagColor = SOLID_COLORS[0];
+      }
+      recordDeletedId(id);
       appData.tags = appData.tags.filter(t => t.id !== id);
       saveData();
       renderTagModalContent();
@@ -4554,6 +4699,7 @@
         tx.jarId = jarId;
         tx.note = note;
         tx.date = dateVal;
+        tx._m = Date.now();
 
         saveData();
         closeModal('incomeModal');
@@ -4570,7 +4716,8 @@
         amount,
         jarId,
         note,
-        borrowNote: ''
+        borrowNote: '',
+        _m: Date.now()
       });
 
       saveData();
@@ -4605,6 +4752,7 @@
         if (jar) {
           jar.balance = Math.max(0, (Number(jar.balance) || 0) - (Number(tx.amount) || 0));
         }
+        recordDeletedId(pendingDeleteIncomeId);
         appData.expenses = appData.expenses.filter(e => e.id !== pendingDeleteIncomeId);
         saveData();
       }
@@ -4739,6 +4887,7 @@
           editTx.borrowNote = '';
           editTx.borrowJarId = null;
           editTx.borrowAmount = 0;
+          editTx._m = Date.now();
         } else {
           appData.expenses.unshift({
             id: 'exp_' + Date.now(),
@@ -4746,7 +4895,8 @@
             amount,
             jarId,
             note,
-            borrowNote: ''
+            borrowNote: '',
+            _m: Date.now()
           });
         }
         saveData();
@@ -4812,6 +4962,7 @@
         editTx.borrowNote = `Bù ${formatVND(deficit)}đ từ ${borrowJar.name}`;
         editTx.borrowJarId = borrowJarId;
         editTx.borrowAmount = deficit;
+        editTx._m = Date.now();
       } else {
         appData.expenses.unshift({
           id: 'exp_' + Date.now(),
@@ -4821,7 +4972,8 @@
           note,
           borrowNote: `Bù ${formatVND(deficit)}đ từ ${borrowJar.name}`,
           borrowJarId,
-          borrowAmount: deficit
+          borrowAmount: deficit,
+          _m: Date.now()
         });
       }
 
@@ -4854,6 +5006,7 @@
       const tx = appData.expenses.find(e => e.id === pendingDeleteExpenseId && e.type !== 'income');
       if (tx) {
         applyExpenseRefund(tx);
+        recordDeletedId(pendingDeleteExpenseId);
         appData.expenses = appData.expenses.filter(e => e.id !== pendingDeleteExpenseId);
         saveData();
       }
@@ -5034,6 +5187,7 @@
       if (!isJarEditUnlocked) return;
       const id = document.getElementById('editJarId').value;
       if (!id || appData.jars.length <= 1) return;
+      recordDeletedId(id);
       appData.jars = appData.jars.filter(j => j.id !== id);
       saveData();
       closeModal('jarEditModal');
@@ -5116,6 +5270,7 @@
     }
 
     function removeWhatIfItem(id) {
+      recordDeletedId(id);
       appData.whatIfItems = appData.whatIfItems.filter(x => x.id !== id);
       saveData();
       renderWhatIf();
@@ -5326,6 +5481,7 @@
     }
 
     function removeNothingItem(id) {
+      recordDeletedId(id);
       appData.nothingItems = appData.nothingItems.filter(x => x.id !== id);
       if (nothingCurrentItem && nothingCurrentItem.id === id) {
         nothingCurrentItem = null;
@@ -5370,6 +5526,7 @@
 
     // ================= ĐỒNG BỘ TỰ ĐỘNG QUA GITHUB SECRET GIST =================
     let syncInProgress = false;
+    let syncNeedsResync = false;
     let syncPushTimer = null;
     let lastAutoPullTs = 0;
     let currentSyncState = 'off';
@@ -5466,16 +5623,21 @@
     }
 
     async function ghApiFetch(path, token, options = {}) {
-      const res = await fetch(`https://api.github.com${path}`, {
+      const bodyStr = options.body ? JSON.stringify(options.body) : undefined;
+      const fetchOpts = {
         method: options.method || 'GET',
         cache: 'no-store',
         headers: {
           'Authorization': `token ${token}`,
           'Accept': 'application/vnd.github+json',
-          ...(options.body ? { 'Content-Type': 'application/json' } : {})
+          ...(bodyStr ? { 'Content-Type': 'application/json' } : {})
         },
-        body: options.body ? JSON.stringify(options.body) : undefined
-      });
+        body: bodyStr
+      };
+      if (options.keepalive && (!bodyStr || bodyStr.length < 58000)) {
+        fetchOpts.keepalive = true;
+      }
+      const res = await fetch(`https://api.github.com${path}`, fetchOpts);
       if (!res.ok) {
         const err = new Error(`HTTP ${res.status}`);
         err.status = res.status;
@@ -5486,25 +5648,29 @@
 
     async function discoverSyncGistId(token) {
       const gists = await ghApiFetch('/gists?per_page=100', token);
-      const found = Array.isArray(gists)
-        ? gists.find(g => g.files && g.files[SYNC_GIST_FILENAME])
-        : null;
+      if (!Array.isArray(gists)) return null;
+      const found = gists.find(g => g && g.files && g.files[SYNC_GIST_FILENAME]);
       return found ? found.id : null;
     }
 
     async function readRemoteGistData(token, gistId) {
       const gist = await ghApiFetch(`/gists/${gistId}`, token);
-      const fileObj = gist.files && gist.files[SYNC_GIST_FILENAME];
-      if (!fileObj) return null;
-      let rawText = fileObj.content || '';
-      if (fileObj.truncated && fileObj.raw_url) {
-        const r = await fetch(fileObj.raw_url, { cache: 'no-store' });
-        rawText = await r.text();
+      const file = gist && gist.files && gist.files[SYNC_GIST_FILENAME];
+      if (!file) return null;
+      let content = file.content;
+      if (file.truncated && file.raw_url) {
+        const rawRes = await fetch(file.raw_url, { cache: 'no-store' });
+        if (rawRes.ok) content = await rawRes.text();
       }
-      return rawText ? JSON.parse(rawText) : null;
+      if (!content) return null;
+      try {
+        return JSON.parse(content);
+      } catch (e) {
+        return null;
+      }
     }
 
-    async function writeRemoteGistData(token, gistId) {
+    async function writeRemoteGistData(token, gistId, keepalive = false) {
       if (!appData._updatedAt) {
         appData._updatedAt = Date.now();
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch (e) {}
@@ -5520,21 +5686,143 @@
       if (gistId) {
         const updated = await ghApiFetch(`/gists/${gistId}`, token, {
           method: 'PATCH',
-          body: payload
+          body: payload,
+          keepalive
         });
         return updated.id;
       } else {
         const created = await ghApiFetch('/gists', token, {
           method: 'POST',
-          body: { ...payload, public: false }
+          body: { ...payload, public: false },
+          keepalive
         });
         return created.id;
       }
     }
 
+    // Lưu bản chụp an toàn cục bộ trước khi nhận dữ liệu từ Cloud
+    function saveLocalSafetySnapshot() {
+      try {
+        if (appData && !appData._isDefault) {
+          localStorage.setItem(SAFE_SNAPSHOT_KEY, JSON.stringify({
+            savedAt: Date.now(),
+            data: appData
+          }));
+        }
+      } catch (e) {}
+    }
+
+    function getItemVersionTs(item, fallbackTs) {
+      if (item && Number(item._m)) return Number(item._m);
+      const m = String(item && item.id || '').match(/_(\d{10,})$/);
+      if (m) return parseInt(m[1], 10);
+      return Number(fallbackTs) || 0;
+    }
+
+    function mergeDeletedMaps(localMap, remoteMap) {
+      const merged = {};
+      const now = Date.now();
+      const cutoff = now - 60 * 86400000;
+      [localMap, remoteMap].forEach(src => {
+        if (!src || typeof src !== 'object') return;
+        Object.keys(src).forEach(k => {
+          const ts = Number(src[k]) || 0;
+          if (ts >= cutoff) {
+            merged[k] = Math.max(merged[k] || 0, ts);
+          }
+        });
+      });
+      return merged;
+    }
+
+    function mergeArrayById(localArr, remoteArr, deletedMap, localTs, remoteTs) {
+      const preferLocal = localTs >= remoteTs;
+      const map = new Map();
+      const primary = preferLocal ? (localArr || []) : (remoteArr || []);
+      const secondary = preferLocal ? (remoteArr || []) : (localArr || []);
+      const primaryTs = preferLocal ? localTs : remoteTs;
+      const secondaryTs = preferLocal ? remoteTs : localTs;
+
+      const upsert = (item, fallbackTs, isPrimary) => {
+        if (!item || !item.id) return;
+        const delTs = deletedMap[item.id] || 0;
+        const itemTs = getItemVersionTs(item, fallbackTs);
+        if (delTs && delTs >= itemTs) return;
+
+        if (!map.has(item.id)) {
+          map.set(item.id, { item, ts: itemTs, isPrimary });
+        } else {
+          const existing = map.get(item.id);
+          if (itemTs > existing.ts || (itemTs === existing.ts && isPrimary && !existing.isPrimary)) {
+            map.set(item.id, { item, ts: itemTs, isPrimary });
+          }
+        }
+      };
+
+      primary.forEach(it => upsert(it, primaryTs, true));
+      secondary.forEach(it => upsert(it, secondaryTs, false));
+      return Array.from(map.values()).map(v => v.item);
+    }
+
+    // Gộp dữ liệu không mất mát khi 2 thiết bị cùng chỉnh sửa lệch pha
+    function mergeAppData(localData, remoteData) {
+      const def = getDefaultData();
+      const localTs = Number(localData && localData._updatedAt) || 0;
+      const remoteTs = Number(remoteData && remoteData._updatedAt) || 0;
+      const preferLocal = localTs >= remoteTs;
+      const newer = preferLocal ? localData : remoteData;
+      const older = preferLocal ? remoteData : localData;
+      const deletedMap = mergeDeletedMaps(localData._deletedIds, remoteData._deletedIds);
+
+      // Gộp workoutLogs không trùng lặp
+      const logMap = new Map();
+      [...(remoteData.workoutLogs || []), ...(localData.workoutLogs || [])].forEach(w => {
+        if (!w || !w.date) return;
+        const key = `${w.date}|${w.sessionName || ''}|${w.summary || ''}`;
+        if (!logMap.has(key)) logMap.set(key, w);
+      });
+
+      // Gộp exerciseHistory giữ ngày mới hơn
+      const exHist = { ...(older.exerciseHistory || {}) };
+      Object.entries(newer.exerciseHistory || {}).forEach(([k, v]) => {
+        const cur = exHist[k];
+        if (!cur || String(v && v.date || '') >= String(cur.date || '')) {
+          exHist[k] = v;
+        }
+      });
+
+      const dates = [localData.trackerStartDate, remoteData.trackerStartDate].filter(Boolean).sort();
+
+      return {
+        ...def,
+        ...older,
+        ...newer,
+        _isDefault: false,
+        _updatedAt: Math.max(Date.now(), localTs + 1, remoteTs + 1),
+        _deletedIds: deletedMap,
+        schedule: { ...def.schedule, ...(older.schedule || {}), ...(newer.schedule || {}) },
+        trackerStartDate: dates.length ? dates[0] : getTodayStr(),
+        bestWorkoutStreak: Math.max(Number(localData.bestWorkoutStreak) || 0, Number(remoteData.bestWorkoutStreak) || 0),
+        tags: mergeArrayById(localData.tags, remoteData.tags, deletedMap, localTs, remoteTs),
+        tasks: mergeArrayById(localData.tasks, remoteData.tasks, deletedMap, localTs, remoteTs),
+        jars: mergeArrayById(localData.jars, remoteData.jars, deletedMap, localTs, remoteTs),
+        expenses: mergeArrayById(localData.expenses, remoteData.expenses, deletedMap, localTs, remoteTs),
+        whatIfItems: mergeArrayById(localData.whatIfItems, remoteData.whatIfItems, deletedMap, localTs, remoteTs),
+        nothingItems: mergeArrayById(localData.nothingItems, remoteData.nothingItems, deletedMap, localTs, remoteTs),
+        sessions: mergeArrayById(localData.sessions, remoteData.sessions, deletedMap, localTs, remoteTs),
+        workoutLogs: Array.from(logMap.values()),
+        exerciseHistory: exHist
+      };
+    }
+
     function applyRemoteData(remoteObj) {
+      saveLocalSafetySnapshot();
       const def = getDefaultData();
       const merged = { ...def, ...remoteObj };
+      merged._isDefault = false;
+      if (!merged._deletedIds || typeof merged._deletedIds !== 'object') {
+        merged._deletedIds = {};
+      }
       merged.schedule = { ...def.schedule, ...(remoteObj.schedule || {}) };
       appData = merged;
       saveData({ fromRemote: true });
@@ -5549,10 +5837,10 @@
       clearTimeout(syncPushTimer);
       syncPushTimer = setTimeout(() => {
         syncWithGithub('push_pending');
-      }, 1500);
+      }, 1000);
     }
 
-    async function syncWithGithub(mode = 'auto') {
+    async function syncWithGithub(mode = 'auto', opts = {}) {
       const cfg = loadSyncConfig();
       if (!cfg || !cfg.token) return false;
       if (!navigator.onLine) {
@@ -5560,7 +5848,13 @@
         if (mode !== 'auto' && mode !== 'push_pending') showToast('Không có kết nối mạng');
         return false;
       }
-      if (syncInProgress) return false;
+      if (syncInProgress) {
+        // Không bỏ rơi lượt đẩy mới: xếp hàng đồng bộ ngay sau khi lượt hiện tại xong
+        if (mode === 'push_pending' || mode === 'push' || mode === 'manual') {
+          syncNeedsResync = true;
+        }
+        return false;
+      }
 
       syncInProgress = true;
       setSyncState('busy', 'Đang đồng bộ...');
@@ -5575,37 +5869,40 @@
           }
         }
 
-        if (mode === 'push' || mode === 'push_pending') {
-          gistId = await writeRemoteGistData(cfg.token, gistId);
+        // Đẩy cưỡng bức thủ công từ nút "↑ Đẩy lên Cloud"
+        if (mode === 'push') {
+          gistId = await writeRemoteGistData(cfg.token, gistId, !!opts.keepalive);
           cfg.gistId = gistId;
           cfg.pendingPush = false;
+          cfg.baseRemoteTs = Number(appData._updatedAt) || Date.now();
           cfg.lastSyncAt = Date.now();
           saveSyncConfig(cfg);
           setSyncState('ok', 'Đã đẩy dữ liệu lên Cloud');
-          if (mode === 'push') showToast('Đã đẩy dữ liệu lên GitHub!');
+          showToast('Đã đẩy dữ liệu lên GitHub!');
           renderSyncModalUI();
           return true;
         }
 
         if (!gistId) {
           // Thiết bị đầu tiên: tự tạo Secret Gist mới
-          gistId = await writeRemoteGistData(cfg.token, null);
+          gistId = await writeRemoteGistData(cfg.token, null, !!opts.keepalive);
           cfg.gistId = gistId;
           cfg.pendingPush = false;
+          cfg.baseRemoteTs = Number(appData._updatedAt) || Date.now();
           cfg.lastSyncAt = Date.now();
           saveSyncConfig(cfg);
           setSyncState('ok', 'Đã tạo kho bí mật & đồng bộ');
-          if (mode === 'manual') showToast('Đã tạo Secret Gist và đồng bộ xong!');
+          if (mode === 'manual' || mode === 'initial_connect') showToast('Đã tạo Secret Gist và đồng bộ xong!');
           renderSyncModalUI();
           return true;
         }
 
+        // Luôn đọc bản trên Cloud trước khi quyết định kéo, đẩy hay gộp (tránh ghi đè ngược)
         let remoteData = null;
         try {
           remoteData = await readRemoteGistData(cfg.token, gistId);
         } catch (err) {
           if (err.status === 404) {
-            // Gist cũ không còn -> tìm lại hoặc tạo mới
             cfg.gistId = null;
             saveSyncConfig(cfg);
             const rediscovered = await discoverSyncGistId(cfg.token);
@@ -5620,15 +5917,23 @@
           }
         }
 
+        // Đọc lại trạng thái mới nhất đề phòng người dùng vừa nhập thêm trong lúc đang tải Cloud
+        const latestCfg = loadSyncConfig() || cfg;
+        latestCfg.gistId = gistId;
         const remoteTs = Number(remoteData && remoteData._updatedAt) || 0;
         const localTs = Number(appData._updatedAt) || 0;
+        const baseRemoteTs = Number(latestCfg.baseRemoteTs) || 0;
+        const hasLocalPending = !!latestCfg.pendingPush;
+        const isLocalUntouched = !!appData._isDefault || localTs === 0;
 
+        // Kéo cưỡng bức thủ công từ nút "↓ Kéo từ Cloud"
         if (mode === 'pull') {
           if (remoteData) {
             applyRemoteData(remoteData);
-            cfg.pendingPush = false;
-            cfg.lastSyncAt = Date.now();
-            saveSyncConfig(cfg);
+            latestCfg.pendingPush = false;
+            latestCfg.baseRemoteTs = remoteTs;
+            latestCfg.lastSyncAt = Date.now();
+            saveSyncConfig(latestCfg);
             setSyncState('ok', 'Đã tải bản mới nhất từ Cloud');
             showToast('Đã kéo dữ liệu từ GitHub về máy!');
           } else {
@@ -5639,25 +5944,104 @@
           return true;
         }
 
-        // Đồng bộ 2 chiều thông minh (auto / manual)
-        if (remoteData && (localTs === 0 || remoteTs > localTs)) {
-          applyRemoteData(remoteData);
-          cfg.pendingPush = false;
-          cfg.lastSyncAt = Date.now();
-          saveSyncConfig(cfg);
-          setSyncState('ok', 'Đã cập nhật từ máy khác');
-          if (mode === 'manual') showToast('Đã tải bản mới nhất từ GitHub!');
-        } else if (!remoteData || localTs > remoteTs || cfg.pendingPush) {
-          gistId = await writeRemoteGistData(cfg.token, gistId);
-          cfg.gistId = gistId;
-          cfg.pendingPush = false;
-          cfg.lastSyncAt = Date.now();
-          saveSyncConfig(cfg);
+        // Trường hợp kết nối lần đầu trên thiết bị mới (QR / dán Token)
+        if (mode === 'initial_connect') {
+          if (remoteData) {
+            if (isLocalUntouched) {
+              applyRemoteData(remoteData);
+              latestCfg.pendingPush = false;
+              latestCfg.baseRemoteTs = remoteTs;
+              latestCfg.lastSyncAt = Date.now();
+              saveSyncConfig(latestCfg);
+              setSyncState('ok', 'Đã tải dữ liệu từ Cloud');
+              showToast('Đã đồng bộ dữ liệu từ GitHub về máy!');
+            } else {
+              // Cả máy này và Cloud đều có dữ liệu -> Gộp cả 2 để không mất của bên nào
+              saveLocalSafetySnapshot();
+              appData = mergeAppData(appData, remoteData);
+              saveData({ fromRemote: true });
+              refreshCurrentView();
+              gistId = await writeRemoteGistData(latestCfg.token, gistId);
+              latestCfg.gistId = gistId;
+              latestCfg.pendingPush = false;
+              latestCfg.baseRemoteTs = appData._updatedAt;
+              latestCfg.lastSyncAt = Date.now();
+              saveSyncConfig(latestCfg);
+              setSyncState('ok', 'Đã gộp & đồng bộ an toàn');
+              showToast('Đã gộp dữ liệu máy này với Cloud!');
+            }
+          } else {
+            gistId = await writeRemoteGistData(latestCfg.token, gistId);
+            latestCfg.gistId = gistId;
+            latestCfg.pendingPush = false;
+            latestCfg.baseRemoteTs = appData._updatedAt;
+            latestCfg.lastSyncAt = Date.now();
+            saveSyncConfig(latestCfg);
+            setSyncState('ok', 'Đã đồng bộ lên Cloud');
+            showToast('Đã đẩy dữ liệu lên GitHub!');
+          }
+          renderSyncModalUI();
+          return true;
+        }
+
+        // Tự động đẩy thay đổi cục bộ hoặc đồng bộ 2 chiều an toàn (push_pending / auto / manual)
+        const remoteChangedSinceBase = remoteData && remoteTs > 0 && remoteTs > baseRemoteTs;
+
+        if (!remoteData) {
+          gistId = await writeRemoteGistData(latestCfg.token, gistId, !!opts.keepalive);
+          latestCfg.gistId = gistId;
+          latestCfg.pendingPush = false;
+          latestCfg.baseRemoteTs = appData._updatedAt;
+          latestCfg.lastSyncAt = Date.now();
+          saveSyncConfig(latestCfg);
           setSyncState('ok', 'Đã đồng bộ lên Cloud');
           if (mode === 'manual') showToast('Đã đồng bộ dữ liệu lên GitHub!');
+        } else if (isLocalUntouched) {
+          // Máy này chưa có sửa đổi thật sự -> luôn nhận bản từ Cloud
+          applyRemoteData(remoteData);
+          latestCfg.pendingPush = false;
+          latestCfg.baseRemoteTs = remoteTs;
+          latestCfg.lastSyncAt = Date.now();
+          saveSyncConfig(latestCfg);
+          setSyncState('ok', 'Đã cập nhật từ máy khác');
+          if (mode === 'manual') showToast('Đã tải bản mới nhất từ GitHub!');
+        } else if (hasLocalPending && remoteChangedSinceBase) {
+          // Xung đột: Cả máy này và máy khác đều sửa -> Gộp giữ toàn bộ dữ liệu cả 2 máy!
+          saveLocalSafetySnapshot();
+          appData = mergeAppData(appData, remoteData);
+          saveData({ fromRemote: true });
+          refreshCurrentView();
+          gistId = await writeRemoteGistData(latestCfg.token, gistId, !!opts.keepalive);
+          latestCfg.gistId = gistId;
+          latestCfg.pendingPush = false;
+          latestCfg.baseRemoteTs = appData._updatedAt;
+          latestCfg.lastSyncAt = Date.now();
+          saveSyncConfig(latestCfg);
+          setSyncState('ok', 'Đã gộp dữ liệu từ 2 máy');
+          if (mode === 'manual') showToast('Đã gộp dữ liệu từ các máy an toàn!');
+        } else if (hasLocalPending || (localTs > remoteTs && !remoteChangedSinceBase)) {
+          // Chỉ máy này sửa, Cloud chưa đổi -> Đẩy thẳng lên Cloud
+          gistId = await writeRemoteGistData(latestCfg.token, gistId, !!opts.keepalive);
+          latestCfg.gistId = gistId;
+          latestCfg.pendingPush = false;
+          latestCfg.baseRemoteTs = appData._updatedAt;
+          latestCfg.lastSyncAt = Date.now();
+          saveSyncConfig(latestCfg);
+          setSyncState('ok', 'Đã đồng bộ lên Cloud');
+          if (mode === 'manual') showToast('Đã đồng bộ dữ liệu lên GitHub!');
+        } else if (remoteTs > localTs) {
+          // Cloud mới hơn và máy này không có sửa đổi chờ đẩy -> Kéo về
+          applyRemoteData(remoteData);
+          latestCfg.pendingPush = false;
+          latestCfg.baseRemoteTs = remoteTs;
+          latestCfg.lastSyncAt = Date.now();
+          saveSyncConfig(latestCfg);
+          setSyncState('ok', 'Đã cập nhật từ máy khác');
+          if (mode === 'manual') showToast('Đã tải bản mới nhất từ GitHub!');
         } else {
-          cfg.lastSyncAt = Date.now();
-          saveSyncConfig(cfg);
+          latestCfg.baseRemoteTs = Math.max(baseRemoteTs, remoteTs);
+          latestCfg.lastSyncAt = Date.now();
+          saveSyncConfig(latestCfg);
           setSyncState('ok', 'Dữ liệu đã mới nhất');
           if (mode === 'manual') showToast('Dữ liệu các máy đã khớp nhau!');
         }
@@ -5666,17 +6050,21 @@
       } catch (err) {
         if (err.status === 401) {
           setSyncState('err', 'Token sai hoặc đã hết hạn');
-          if (mode !== 'auto') showToast('GitHub Token không hợp lệ');
+          if (mode !== 'auto' && mode !== 'push_pending') showToast('GitHub Token không hợp lệ');
         } else if (err.status === 403) {
           setSyncState('err', 'Token thiếu quyền gist');
-          if (mode !== 'auto') showToast('Token chưa bật quyền gist');
+          if (mode !== 'auto' && mode !== 'push_pending') showToast('Token chưa bật quyền gist');
         } else {
           setSyncState('err', 'Lỗi kết nối GitHub');
-          if (mode !== 'auto') showToast('Không thể kết nối GitHub lúc này');
+          if (mode !== 'auto' && mode !== 'push_pending') showToast('Không thể kết nối GitHub lúc này');
         }
         return false;
       } finally {
         syncInProgress = false;
+        if (syncNeedsResync) {
+          syncNeedsResync = false;
+          setTimeout(() => syncWithGithub('push_pending'), 300);
+        }
       }
     }
 
@@ -5691,8 +6079,8 @@
       btn.disabled = true;
       btn.textContent = 'Đang kết nối...';
 
-      saveSyncConfig({ token, gistId: null, lastSyncAt: 0, pendingPush: false });
-      const ok = await syncWithGithub('manual');
+      saveSyncConfig({ token, gistId: null, lastSyncAt: 0, baseRemoteTs: 0, pendingPush: false });
+      const ok = await syncWithGithub('initial_connect');
       btn.disabled = false;
       btn.textContent = 'Kết nối & Tự động đồng bộ';
 
@@ -6119,12 +6507,13 @@
         token: rawToken,
         gistId: sameToken ? prevCfg.gistId : null,
         lastSyncAt: sameToken ? prevCfg.lastSyncAt : 0,
+        baseRemoteTs: sameToken ? (prevCfg.baseRemoteTs || 0) : 0,
         pendingPush: false
       });
       renderSyncModalUI();
       showToast('Đã nhận kết nối 1 chạm! Đang đồng bộ...');
       lastAutoPullTs = Date.now();
-      syncWithGithub('manual');
+      syncWithGithub('initial_connect');
       return true;
     }
 
@@ -6132,14 +6521,28 @@
       handleHashQuickConnect();
     });
 
-    // Tự kéo bản mới nhất khi mở lại app hoặc vừa có mạng lại
+    // Tự đẩy ngay khi chuyển/tắt app và tự kéo bản mới nhất khi mở lại
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
+      if (document.hidden) {
+        const cfg = loadSyncConfig();
+        if (cfg && cfg.token && cfg.pendingPush) {
+          clearTimeout(syncPushTimer);
+          syncWithGithub('push_pending', { keepalive: true });
+        }
+      } else {
         const now = Date.now();
         if (now - lastAutoPullTs > 8000) {
           lastAutoPullTs = now;
           syncWithGithub('auto');
         }
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      const cfg = loadSyncConfig();
+      if (cfg && cfg.token && cfg.pendingPush) {
+        clearTimeout(syncPushTimer);
+        syncWithGithub('push_pending', { keepalive: true });
       }
     });
 
