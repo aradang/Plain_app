@@ -92,6 +92,11 @@
       color: var(--text);
     }
 
+    body.dark .task-item {
+      background: var(--task-bg-dark, var(--surface));
+      color: var(--text);
+    }
+
     body.dark .cal-day.today,
     body.dark .subtab-btn.active {
       background: var(--surface-alt);
@@ -771,7 +776,7 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      background: #ffffff;
+      background: var(--task-bg-light, #ffffff);
       border: 1px solid var(--border);
       border-left-width: 4px;
       border-radius: 10px;
@@ -2399,7 +2404,7 @@
         <label class="form-label">Loại hũ</label>
         <select id="editJarType" class="select">
           <option value="spend">Dùng được (Chi tiêu hàng ngày)</option>
-          <option value="savings">Tiết kiệm (Che số &amp; Khóa chi)</option>
+          <option value="savings">Tiết kiệm (Ẩn số dư)</option>
         </select>
       </div>
       <div class="form-group">
@@ -3954,6 +3959,25 @@
       return { text, overdue };
     }
 
+    // Pha nền nhạt giảm độ bão hòa theo màu Tag cho thẻ công việc (Sáng & Tối)
+    function getTaskTagBgVars(hex) {
+      let c = String(hex || '#64748b').trim().replace(/^#/, '');
+      if (c.length === 3) c = c.split('').map(ch => ch + ch).join('');
+      if (!/^[0-9a-fA-F]{6}$/.test(c)) c = '64748b';
+      const r = parseInt(c.slice(0, 2), 16);
+      const g = parseInt(c.slice(2, 4), 16);
+      const b = parseInt(c.slice(4, 6), 16);
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      const sat = 0.68;
+      const dr = r * sat + lum * (1 - sat);
+      const dg = g * sat + lum * (1 - sat);
+      const db = b * sat + lum * (1 - sat);
+      const mix = (a, bVal, w) => Math.round(a * w + bVal * (1 - w));
+      const lightBg = `rgb(${mix(dr, 255, 0.13)}, ${mix(dg, 255, 0.13)}, ${mix(db, 255, 0.13)})`;
+      const darkBg = `rgb(${mix(dr, 17, 0.18)}, ${mix(dg, 24, 0.18)}, ${mix(db, 39, 0.18)})`;
+      return `--task-bg-light:${lightBg}; --task-bg-dark:${darkBg};`;
+    }
+
     function renderTasksTab() {
       selectNewPrio(newTaskPrio);
       if (!document.getElementById('newTaskDate').value) {
@@ -4032,7 +4056,7 @@
         const tag = appData.tags.find(tg => tg.id === t.tagId) || { name: 'Chung', color: '#64748b' };
         const dl = formatDeadlineLabel(t.deadline, t.deadlineTime);
         html += `
-          <div class="task-item prio-${t.prio} ${t.done ? 'completed' : ''}">
+          <div class="task-item prio-${t.prio} ${t.done ? 'completed' : ''}" style="${getTaskTagBgVars(tag.color)}">
             <button class="prio-circle ${t.prio}" onclick="toggleTaskDone('${t.id}')">${t.done ? '✓' : ''}</button>
             <div style="flex:1; min-width:0;">
               <div class="task-title" style="font-size:13px; font-weight:600; word-break:break-word;">${escapeHtml(t.title)}</div>
@@ -4274,7 +4298,7 @@
             <div>
               <div style="font-size:13px; font-weight:700;">Hũ tiết kiệm</div>
               <div style="font-size:11px; color:var(--text-muted);">
-                Khóa chi tiêu • Tổng: <strong>${masked ? '••••••' : formatVND(totalSavings) + 'đ'}</strong>
+                Ẩn số dư • Tổng: <strong>${masked ? '••••••' : formatVND(totalSavings) + 'đ'}</strong>
               </div>
             </div>
             <button class="btn btn-xs" onclick="toggleSavingsVisibility()">
@@ -4284,7 +4308,7 @@
           <div class="jars-grid" style="margin-bottom:0;">
             ${savingsJars.map(jar => `
               <div class="jar-card">
-                <span class="jar-lock-badge" title="Đang khóa chi tiêu">
+                <span class="jar-lock-badge" title="Đang ẩn số dư">
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="5" y="11" width="14" height="10" rx="2"></rect>
                     <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
@@ -4642,14 +4666,17 @@
     }
 
     function populateExpenseJarOptions(selectedJarId, editTx) {
-      const spendJars = getSpendJars();
       const sel = document.getElementById('expJarSelect');
-      sel.innerHTML = spendJars.length
-        ? spendJars.map(j =>
-            `<option value="${j.id}">${escapeHtml(j.name)} (Còn ${formatVND(getVirtualJarBalance(j, editTx))}đ)</option>`
-          ).join('')
-        : `<option value="">Chưa có hũ dùng được nào</option>`;
-      if (selectedJarId && spendJars.some(j => j.id === selectedJarId)) {
+      sel.innerHTML = appData.jars.length
+        ? appData.jars.map(j => {
+            const tag = isSavingsJar(j) ? ' [Tiết kiệm]' : '';
+            const balText = isSavingsJar(j) && !showSavingsAmounts
+              ? '••••••'
+              : `${formatVND(getVirtualJarBalance(j, editTx))}đ`;
+            return `<option value="${j.id}">${escapeHtml(j.name)}${tag} (Còn ${balText})</option>`;
+          }).join('')
+        : `<option value="">Chưa có hũ nào</option>`;
+      if (selectedJarId && appData.jars.some(j => j.id === selectedJarId)) {
         sel.value = selectedJarId;
       }
     }
@@ -4695,7 +4722,7 @@
       const dateVal = document.getElementById('expDate').value || getTodayStr();
       if (amount <= 0 || !jarId) return;
 
-      const jar = appData.jars.find(j => j.id === jarId && !isSavingsJar(j));
+      const jar = appData.jars.find(j => j.id === jarId);
       if (!jar) return;
 
       const jarAvail = getVirtualJarBalance(jar, editTx);
@@ -4728,20 +4755,27 @@
         if (editTx) showToast('Đã cập nhật khoản chi');
       } else {
         const deficit = amount - jarAvail;
-        const otherJars = getSpendJars().filter(j => j.id !== jarId && getVirtualJarBalance(j, editTx) >= deficit);
+        const hideJarBal = isSavingsJar(jar) && !showSavingsAmounts;
+        const otherJars = appData.jars.filter(j => j.id !== jarId && getVirtualJarBalance(j, editTx) >= deficit);
         document.getElementById('overspendBox').style.display = 'block';
         document.getElementById('expActionsRow').style.display = 'none';
 
         if (!otherJars.length) {
-          document.getElementById('overspendMsg').textContent =
-            `Hũ "${jar.name}" thiếu ${formatVND(deficit)}đ và không có hũ dùng được nào đủ bù số tiền này!`;
-          document.getElementById('borrowJarSelect').innerHTML = `<option value="">Không đủ số dư ở các hũ dùng được</option>`;
+          document.getElementById('overspendMsg').textContent = hideJarBal
+            ? `Hũ "${jar.name}" không đủ số dư và không có hũ khác nào đủ bù số tiền này!`
+            : `Hũ "${jar.name}" thiếu ${formatVND(deficit)}đ và không có hũ nào đủ bù số tiền này!`;
+          document.getElementById('borrowJarSelect').innerHTML = `<option value="">Không đủ số dư ở các hũ khác</option>`;
         } else {
-          document.getElementById('overspendMsg').textContent =
-            `Cảnh báo lấn hũ: Hũ "${jar.name}" chỉ còn ${formatVND(jarAvail)}đ (thiếu ${formatVND(deficit)}đ).`;
-          document.getElementById('borrowJarSelect').innerHTML = otherJars.map(j =>
-            `<option value="${j.id}">Rút bù từ hũ ${escapeHtml(j.name)} (Còn ${formatVND(getVirtualJarBalance(j, editTx))}đ)</option>`
-          ).join('');
+          document.getElementById('overspendMsg').textContent = hideJarBal
+            ? `Cảnh báo lấn hũ: Hũ "${jar.name}" không đủ số dư cho khoản chi này.`
+            : `Cảnh báo lấn hũ: Hũ "${jar.name}" chỉ còn ${formatVND(jarAvail)}đ (thiếu ${formatVND(deficit)}đ).`;
+          document.getElementById('borrowJarSelect').innerHTML = otherJars.map(j => {
+            const tag = isSavingsJar(j) ? ' [Tiết kiệm]' : '';
+            const balText = isSavingsJar(j) && !showSavingsAmounts
+              ? '••••••'
+              : `${formatVND(getVirtualJarBalance(j, editTx))}đ`;
+            return `<option value="${j.id}">Rút bù từ hũ ${escapeHtml(j.name)}${tag} (Còn ${balText})</option>`;
+          }).join('');
         }
       }
     }
@@ -4756,8 +4790,8 @@
       const dateVal = document.getElementById('expDate').value || getTodayStr();
       if (!borrowJarId || amount <= 0) return;
 
-      const jar = appData.jars.find(j => j.id === jarId && !isSavingsJar(j));
-      const borrowJar = appData.jars.find(j => j.id === borrowJarId && !isSavingsJar(j));
+      const jar = appData.jars.find(j => j.id === jarId);
+      const borrowJar = appData.jars.find(j => j.id === borrowJarId);
       if (!jar || !borrowJar) return;
 
       const jarAvail = getVirtualJarBalance(jar, editTx);
