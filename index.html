@@ -820,6 +820,190 @@
       border: 1px solid var(--border);
     }
 
+    /* Biểu đồ lịch sử tập luyện theo màu & thời gian */
+    .wh-range-tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .wh-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .wh-summary-box {
+      background: var(--surface-alt);
+      border-radius: 9px;
+      padding: 7px 6px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .wh-summary-val {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wh-summary-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .wh-chart-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 8px 8px;
+      margin-bottom: 10px;
+    }
+
+    .wh-chart-inner {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 126px;
+      padding-top: 14px;
+      padding-left: 30px;
+    }
+
+    .wh-grid-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed var(--border);
+      pointer-events: none;
+    }
+
+    .wh-grid-label {
+      position: absolute;
+      left: 0;
+      top: -8px;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .wh-bar-col {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+    }
+
+    .wh-bar-track {
+      width: 100%;
+      max-width: 24px;
+      height: 92px;
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-start;
+      align-items: stretch;
+      gap: 1.5px;
+      border-radius: 5px;
+      padding: 1px;
+      border: 1px solid transparent;
+    }
+
+    .wh-bar-col.selected .wh-bar-track {
+      border-color: var(--primary);
+      background: rgba(15, 23, 42, 0.06);
+    }
+
+    body.dark .wh-bar-col.selected .wh-bar-track {
+      background: rgba(248, 250, 252, 0.09);
+    }
+
+    .wh-bar-seg {
+      width: 100%;
+      border-radius: 3px;
+      min-height: 4px;
+      transition: opacity 0.15s ease;
+    }
+
+    .wh-bar-seg.untimed {
+      opacity: 0.65;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.25),
+        rgba(255, 255, 255, 0.25) 3px,
+        transparent 3px,
+        transparent 6px
+      );
+    }
+
+    .wh-bar-date {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .wh-bar-col.is-today .wh-bar-date,
+    .wh-bar-col.selected .wh-bar-date {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .wh-day-detail {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .wh-legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .wh-legend-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12px;
+    }
+
+    .wh-legend-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .wh-legend-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      overflow: hidden;
+    }
+
+    .wh-legend-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
     /* Công việc & Tag */
     .tag-bar {
       display: flex;
@@ -908,6 +1092,72 @@
     .task-item.completed .task-tag-badge {
       background: var(--border) !important;
       color: var(--text-muted) !important;
+    }
+
+    /* 3 nút trạng thái bên dưới mỗi công việc */
+    .task-status-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(100, 116, 139, 0.25);
+    }
+
+    .task-status-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .task-status-btn:active {
+      opacity: 0.8;
+    }
+
+    .task-status-btn.active-todo {
+      background: #475569;
+      border-color: #475569;
+      color: #ffffff;
+    }
+
+    .task-status-btn.active-doing {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #ffffff;
+    }
+
+    .task-status-btn.active-done {
+      background: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    .task-doing-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    body.dark .task-status-btn {
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    body.dark .task-status-btn.active-todo {
+      background: #64748b;
+      border-color: #64748b;
+      color: #ffffff;
     }
 
     .done-group-toggle {
@@ -1427,7 +1677,7 @@
     /* Tracker chuỗi tập 28 ngày */
     .streak-stats {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       margin-bottom: 10px;
     }
@@ -1435,7 +1685,7 @@
     .streak-stat-box {
       background: var(--surface-alt);
       border-radius: 10px;
-      padding: 8px 6px;
+      padding: 8px 4px;
       text-align: center;
     }
 
@@ -2350,6 +2600,10 @@
         <input id="editWorkoutLogName" class="input" type="text" placeholder="VD: Buổi A, Bơi, Đạp xe..." />
       </div>
       <div class="form-group">
+        <label class="form-label">Thời gian tập (phút — dùng vẽ biểu đồ)</label>
+        <input id="editWorkoutLogDuration" class="input" type="number" min="0" inputmode="numeric" placeholder="VD: 45" />
+      </div>
+      <div class="form-group">
         <label class="form-label">Chi tiết / Ghi chú buổi tập</label>
         <textarea id="editWorkoutLogSummary" class="input" rows="3" style="resize:vertical;" placeholder="VD: 45 phút • 10 km hoặc chi tiết các bài tập..."></textarea>
       </div>
@@ -2780,6 +3034,10 @@
     let textModalAction = '';
     let activeWorkoutCategory = (appData.sessions.find(s => s.id === appData.activeSessionId)?.type === 'cardio') ? 'cardio' : 'gym';
     let selectedWorkoutLogDate = getTodayStr();
+    let gymWorkoutDurationInput = '';
+    let workoutChartRange = 14;
+    let selectedWorkoutChartDate = null;
+    let isWorkoutListExpanded = false;
     let pieFilterMode = 'month';
     let showSavingsAmounts = false;
     let isJarEditUnlocked = true;
@@ -3459,6 +3717,7 @@
       const t = appData.tasks.find(x => x.id === id);
       if (t) {
         t.done = !t.done;
+        t.status = t.done ? 'done' : 'todo';
         t._m = Date.now();
         saveData();
         renderTodaySummaryBox();
@@ -3580,6 +3839,18 @@
         }
       }
 
+      // Đếm số buổi đã tập & tổng số buổi theo lịch trong tháng hiện tại
+      const currMonthNum = today.getMonth() + 1;
+      const currMonthPrefix = `${today.getFullYear()}-${String(currMonthNum).padStart(2, '0')}`;
+      const workoutsThisMonth = appData.workoutLogs.filter(w => String(w.date || '').startsWith(currMonthPrefix)).length;
+      const daysInCurrMonth = new Date(today.getFullYear(), currMonthNum, 0).getDate();
+      let scheduledThisMonth = 0;
+      for (let dayNum = 1; dayNum <= daysInCurrMonth; dayNum++) {
+        const dt = new Date(today.getFullYear(), today.getMonth(), dayNum);
+        const dIdx = dt.getDay() === 0 ? 7 : dt.getDay();
+        if (scheduledDays.includes(dIdx)) scheduledThisMonth++;
+      }
+
       // Lưới 28 ngày (4 tuần gần nhất theo cột T2 -> CN)
       const todayIdx = today.getDay() === 0 ? 7 : today.getDay();
       const currentMonday = new Date(today);
@@ -3648,12 +3919,16 @@
       container.innerHTML = `
         <div class="section-header" style="margin-bottom:8px;">
           <span class="section-title">Chuỗi tập luyện (4 tuần)</span>
-          <span style="font-size:11px; color:var(--text-muted); font-weight:600;">Theo lịch đã cài</span>
+          <span style="font-size:11px; color:var(--text-muted); font-weight:600;">Tháng ${currMonthNum} • Theo lịch đã cài</span>
         </div>
         <div class="streak-stats">
           <div class="streak-stat-box">
             <div class="streak-stat-val" style="color:var(--green-text);">${currentStreak}</div>
             <div class="streak-stat-lbl">Chuỗi hiện tại</div>
+          </div>
+          <div class="streak-stat-box" title="Đã tập ${workoutsThisMonth} buổi trên tổng ${scheduledThisMonth} buổi theo lịch tháng ${currMonthNum}">
+            <div class="streak-stat-val" style="color:var(--blue-text);">${workoutsThisMonth}<span style="font-size:11px; color:var(--text-muted); font-weight:600;">/${scheduledThisMonth}</span></div>
+            <div class="streak-stat-lbl">Buổi tháng ${currMonthNum}</div>
           </div>
           <div class="streak-stat-box">
             <div class="streak-stat-val">${bestStreak}</div>
@@ -4102,6 +4377,11 @@
             note: c.note || ''
           };
         }
+        const hVal = parseInt(c.hours, 10) || 0;
+        const mVal = parseInt(c.minutes, 10) || 0;
+        const sVal = parseInt(c.seconds, 10) || 0;
+        const totalMins = Math.round((hVal * 60 + mVal + sVal / 60) * 10) / 10;
+
         const parts = [];
         const durText = formatCardioDuration(c);
         if (durText) parts.push(durText);
@@ -4112,6 +4392,8 @@
           id: 'wl_' + Date.now(),
           date: logDate,
           sessionName: sess.name,
+          category: 'cardio',
+          durationMins: totalMins > 0 ? totalMins : 0,
           summary: parts.join(' • '),
           _m: Date.now()
         });
@@ -4124,6 +4406,10 @@
       }
 
       const summaryParts = [];
+      const gymMins = Math.max(0, parseInt(gymWorkoutDurationInput, 10) || 0);
+      if (gymMins > 0) {
+        summaryParts.push(`${gymMins} phút`);
+      }
 
       sess.exercises.forEach(ex => {
         const list = ensureExerciseSetList(ex);
@@ -4144,11 +4430,14 @@
         id: 'wl_' + Date.now(),
         date: logDate,
         sessionName: sess.name,
-        summary: summaryParts.slice(0, 3).join(', '),
+        category: 'gym',
+        durationMins: gymMins,
+        summary: summaryParts.slice(0, 4).join(' • '),
         _m: Date.now()
       });
 
       selectedWorkoutLogDate = getTodayStr();
+      gymWorkoutDurationInput = '';
       saveData();
       renderWorkoutTab();
       showToast(`Đã lưu "${sess.name}" (${dateShort}) vào lịch!`);
@@ -4165,17 +4454,240 @@
       if (changed) saveData({ background: true });
     }
 
+    const WORKOUT_CHART_PALETTE = [
+      '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6',
+      '#06b6d4', '#ef4444', '#ec4899', '#14b8a6', '#f97316'
+    ];
+
+    function getWorkoutActivityColor(name) {
+      const key = String(name || 'Buổi tập').trim().toLowerCase();
+      if (key.includes('bơi')) return '#06b6d4';
+      if (key.includes('đạp xe') || key.includes('xe đạp')) return '#f59e0b';
+      if (key.includes('đi bộ')) return '#10b981';
+      if (key.includes('chạy')) return '#ef4444';
+      if (key.includes('thân trên')) return '#3b82f6';
+      if (key.includes('thân dưới') || key.includes('chân') || key.includes('mông')) return '#8b5cf6';
+      if (key.includes('toàn thân')) return '#ec4899';
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) {
+        hash = ((hash << 5) - hash) + key.charCodeAt(i);
+        hash |= 0;
+      }
+      return WORKOUT_CHART_PALETTE[Math.abs(hash) % WORKOUT_CHART_PALETTE.length];
+    }
+
+    function getWorkoutLogDurationMins(w) {
+      if (!w) return 0;
+      if (Number(w.durationMins) > 0) return Number(w.durationMins);
+      const text = String(w.summary || '').toLowerCase();
+      if (!text) return 0;
+      let total = 0;
+      let matched = false;
+      const hMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(?:giờ|g)\b/);
+      if (hMatch) {
+        total += parseFloat(hMatch[1].replace(',', '.')) * 60;
+        matched = true;
+      }
+      const mMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(?:phút|p)\b/);
+      if (mMatch) {
+        total += parseFloat(mMatch[1].replace(',', '.'));
+        matched = true;
+      }
+      const sMatch = text.match(/(\d+)\s*(?:giây|s)\b/);
+      if (sMatch) {
+        total += parseInt(sMatch[1], 10) / 60;
+        matched = true;
+      }
+      return matched ? Math.round(total * 10) / 10 : 0;
+    }
+
+    function formatDurationShortHM(mins) {
+      const m = Math.round(Number(mins) || 0);
+      if (m <= 0) return '0p';
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      if (h > 0 && rem > 0) return `${h}g ${rem}p`;
+      if (h > 0) return `${h}g`;
+      return `${rem}p`;
+    }
+
+    function setWorkoutChartRange(days) {
+      workoutChartRange = days;
+      selectedWorkoutChartDate = null;
+      renderWorkoutLogsHistory();
+    }
+
+    function selectWorkoutChartDate(dateStr) {
+      selectedWorkoutChartDate = selectedWorkoutChartDate === dateStr ? null : dateStr;
+      renderWorkoutLogsHistory();
+    }
+
+    function toggleWorkoutHistoryList() {
+      isWorkoutListExpanded = !isWorkoutListExpanded;
+      renderWorkoutLogsHistory();
+    }
+
     function renderWorkoutLogsHistory() {
       const container = document.getElementById('workoutHistoryCard');
       if (!container) return;
       ensureWorkoutLogIds();
 
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const todayStr = formatLocalDateStr(today);
+
+      // Tạo danh sách các ngày trong khoảng biểu đồ (7 / 14 / 30 ngày gần nhất)
+      const rangeDays = [];
+      for (let i = workoutChartRange - 1; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        rangeDays.push(formatLocalDateStr(d));
+      }
+      const rangeStartStr = rangeDays[0];
+
+      const logsInRange = appData.workoutLogs.filter(w => w && w.date >= rangeStartStr && w.date <= todayStr);
+      const logsByDate = {};
+      rangeDays.forEach(ds => { logsByDate[ds] = []; });
+      logsInRange.forEach(w => {
+        if (logsByDate[w.date]) logsByDate[w.date].push(w);
+      });
+
+      // Tổng hợp theo từng môn tập trong khoảng thời gian chọn
+      const activityMap = {};
+      let totalMinsInRange = 0;
+      logsInRange.forEach(w => {
+        const name = (w.sessionName || 'Buổi tập').trim();
+        const dur = getWorkoutLogDurationMins(w);
+        totalMinsInRange += dur;
+        if (!activityMap[name]) {
+          activityMap[name] = { name, color: getWorkoutActivityColor(name), count: 0, mins: 0 };
+        }
+        activityMap[name].count += 1;
+        activityMap[name].mins += dur;
+      });
+
+      const activities = Object.values(activityMap).sort((a, b) => (b.mins - a.mins) || (b.count - a.count));
+      const topActivity = activities.length ? activities[0].name : '—';
+
+      // Tính chiều cao tối đa cho trục Y biểu đồ cột chồng
+      const anyTimed = logsInRange.some(w => getWorkoutLogDurationMins(w) > 0);
+      const fallbackVisualMins = 25;
+      let maxDayVal = 0;
+      rangeDays.forEach(ds => {
+        const daySum = logsByDate[ds].reduce((sum, w) => {
+          const dur = getWorkoutLogDurationMins(w);
+          return sum + (anyTimed ? (dur > 0 ? dur : fallbackVisualMins) : 1);
+        }, 0);
+        if (daySum > maxDayVal) maxDayVal = daySum;
+      });
+      if (anyTimed) {
+        maxDayVal = Math.max(30, Math.ceil(maxDayVal / 15) * 15);
+      } else {
+        maxDayVal = Math.max(2, maxDayVal);
+      }
+
+      const maxLabel = anyTimed ? formatDurationShortHM(maxDayVal) : `${maxDayVal}b`;
+      const midLabel = anyTimed ? formatDurationShortHM(Math.round(maxDayVal / 2)) : `${Math.round(maxDayVal / 2)}b`;
+
+      const labelStep = workoutChartRange === 30 ? 5 : (workoutChartRange === 14 ? 2 : 1);
+      const barsHtml = rangeDays.map((ds, idx) => {
+        const dayLogs = logsByDate[ds];
+        const [, mm, dd] = ds.split('-');
+        const showLabel = (idx === rangeDays.length - 1) || (idx % labelStep === 0);
+        const isSelected = selectedWorkoutChartDate === ds;
+        const isToday = ds === todayStr;
+
+        const segsHtml = dayLogs.map(w => {
+          const dur = getWorkoutLogDurationMins(w);
+          const val = anyTimed ? (dur > 0 ? dur : fallbackVisualMins) : 1;
+          const pct = Math.max(7, Math.min(100, Math.round((val / maxDayVal) * 100)));
+          const color = getWorkoutActivityColor(w.sessionName);
+          const title = `${w.sessionName || 'Buổi tập'}${dur > 0 ? ' • ' + formatDurationShortHM(dur) : ' • Chưa ghi thời gian'}`;
+          return `<div class="wh-bar-seg ${anyTimed && dur <= 0 ? 'untimed' : ''}" style="height:${pct}%; background:${color};" title="${escapeHtml(title)}"></div>`;
+        }).join('');
+
+        return `
+          <div class="wh-bar-col ${isSelected ? 'selected' : ''} ${isToday ? 'is-today' : ''}" onclick="selectWorkoutChartDate('${ds}')">
+            <div class="wh-bar-track">${segsHtml}</div>
+            <div class="wh-bar-date">${showLabel ? (workoutChartRange === 7 ? `${dd}/${mm}` : dd) : '&nbsp;'}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Chi tiết ngày khi bấm vào cột trên biểu đồ
+      let selectedDayHtml = '';
+      if (selectedWorkoutChartDate) {
+        const dayLogs = logsByDate[selectedWorkoutChartDate] || [];
+        const [sy, sm, sd] = selectedWorkoutChartDate.split('-');
+        if (!dayLogs.length) {
+          selectedDayHtml = `
+            <div class="wh-day-detail">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>Ngày ${sd}/${sm}/${sy}</strong>
+                <span style="font-size:11px; color:var(--text-muted);">Không có buổi tập</span>
+              </div>
+            </div>
+          `;
+        } else {
+          selectedDayHtml = `
+            <div class="wh-day-detail">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <strong>Ngày ${sd}/${sm}/${sy}</strong>
+                <button class="btn btn-xs" onclick="selectWorkoutChartDate('${selectedWorkoutChartDate}')">Đóng</button>
+              </div>
+              ${dayLogs.map(w => {
+                const dur = getWorkoutLogDurationMins(w);
+                const color = getWorkoutActivityColor(w.sessionName);
+                return `
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 0; border-top:1px solid var(--border);">
+                    <div style="display:flex; align-items:center; gap:7px; min-width:0; flex:1;">
+                      <span class="pie-dot" style="background:${color};"></span>
+                      <div style="min-width:0;">
+                        <div style="font-weight:700; font-size:12px;">${escapeHtml(w.sessionName || 'Buổi tập')} ${dur > 0 ? `<span style="color:var(--green-text);">• ${formatDurationShortHM(dur)}</span>` : '<span style="color:var(--text-muted); font-weight:500;">• Chưa ghi phút</span>'}</div>
+                        ${w.summary ? `<div style="font-size:11px; color:var(--text-muted); word-break:break-word;">${escapeHtml(w.summary)}</div>` : ''}
+                      </div>
+                    </div>
+                    <button class="btn btn-xs" style="padding:3px 6px; flex-shrink:0;" onclick="openEditWorkoutLogModal('${w.id}')">✎</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+      }
+
+      // Bảng chú thích màu sắc & thời gian theo từng môn
+      const maxActMetric = activities.length
+        ? Math.max(...activities.map(a => (totalMinsInRange > 0 ? a.mins : a.count)), 1)
+        : 1;
+      const legendHtml = activities.length
+        ? `<div class="wh-legend-list">` + activities.map(a => {
+            const metric = totalMinsInRange > 0 ? a.mins : a.count;
+            const widthPct = Math.max(8, Math.round((metric / maxActMetric) * 100));
+            return `
+              <div class="wh-legend-row">
+                <div class="wh-legend-top">
+                  <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                    <span class="pie-dot" style="background:${a.color};"></span>
+                    <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(a.name)}</strong>
+                    <span style="font-size:11px; color:var(--text-muted);">${a.count} buổi</span>
+                  </div>
+                  <strong style="font-size:11.5px; white-space:nowrap;">${a.mins > 0 ? formatDurationShortHM(a.mins) : 'Chưa ghi phút'}</strong>
+                </div>
+                <div class="wh-legend-track">
+                  <div class="wh-legend-fill" style="width:${widthPct}%; background:${a.color};"></div>
+                </div>
+              </div>
+            `;
+          }).join('') + `</div>`
+        : `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:4px 0 8px;">Chưa có buổi tập nào trong ${workoutChartRange} ngày gần đây.</div>`;
+
+      // Danh sách lịch sử chi tiết (có thể mở rộng để sửa nhanh)
       const getLogTs = (w, idx) => {
         if (Number(w._m)) return Number(w._m);
         const m = String(w.id || '').match(/_(\d{10,})$/);
         return m ? parseInt(m[1], 10) : idx;
       };
-
       const sortedLogs = appData.workoutLogs
         .map((w, idx) => ({ w, idx }))
         .sort((a, b) => {
@@ -4187,38 +4699,81 @@
         .map(x => x.w)
         .slice(0, 15);
 
-      let html = `
-        <div class="section-header">
-          <span class="section-title">Lịch sử tập gần đây</span>
-          <span style="font-size:11px; color:var(--text-muted); font-weight:600;">${appData.workoutLogs.length} buổi</span>
-        </div>
-      `;
-
-      if (!sortedLogs.length) {
-        html += `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:8px 0;">Chưa có buổi tập nào được lưu.</div>`;
-        container.innerHTML = html;
-        return;
+      let listHtml = '';
+      if (sortedLogs.length) {
+        listHtml += `
+          <button type="button" class="done-group-toggle" style="margin:6px 0 4px;" onclick="toggleWorkoutHistoryList()">
+            <span>Danh sách chi tiết &amp; Sửa (${appData.workoutLogs.length} buổi)</span>
+            <span>${isWorkoutListExpanded ? 'Thu gọn ▴' : 'Mở xem ▾'}</span>
+          </button>
+        `;
+        if (isWorkoutListExpanded) {
+          let lastDate = null;
+          sortedLogs.forEach(w => {
+            const dKey = w.date || '';
+            if (dKey !== lastDate) {
+              listHtml += `<div class="list-date-group-header"><span>${escapeHtml(formatDateGroupLabel(dKey))}</span></div>`;
+              lastDate = dKey;
+            }
+            const dur = getWorkoutLogDurationMins(w);
+            const color = getWorkoutActivityColor(w.sessionName);
+            listHtml += `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--border); font-size:12px;">
+                <div style="display:flex; align-items:flex-start; gap:7px; min-width:0; flex:1;">
+                  <span class="pie-dot" style="background:${color}; margin-top:4px;"></span>
+                  <div style="min-width:0; flex:1;">
+                    <div style="font-weight:700; word-break:break-word;">
+                      ${escapeHtml(w.sessionName || 'Buổi tập')}
+                      ${dur > 0 ? `<span style="font-size:11px; color:var(--green-text); font-weight:700;"> • ${formatDurationShortHM(dur)}</span>` : ''}
+                    </div>
+                    ${w.summary ? `<div style="font-size:11px; color:var(--text-muted); margin-top:2px; word-break:break-word;">${escapeHtml(w.summary)}</div>` : ''}
+                  </div>
+                </div>
+                <button class="btn btn-xs" style="padding:4px 7px; flex-shrink:0;" title="Chỉnh sửa buổi tập" onclick="openEditWorkoutLogModal('${w.id}')">✎ Sửa</button>
+              </div>
+            `;
+          });
+        }
       }
 
-      let lastDate = null;
-      sortedLogs.forEach(w => {
-        const dKey = w.date || '';
-        if (dKey !== lastDate) {
-          html += `<div class="list-date-group-header"><span>${escapeHtml(formatDateGroupLabel(dKey))}</span></div>`;
-          lastDate = dKey;
-        }
-        html += `
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--border); font-size:12px;">
-            <div style="min-width:0; flex:1;">
-              <div style="font-weight:700; word-break:break-word;">${escapeHtml(w.sessionName || 'Buổi tập')}</div>
-              ${w.summary ? `<div style="font-size:11px; color:var(--text-muted); margin-top:2px; word-break:break-word;">${escapeHtml(w.summary)}</div>` : ''}
-            </div>
-            <button class="btn btn-xs" style="padding:4px 7px; flex-shrink:0;" title="Chỉnh sửa buổi tập" onclick="openEditWorkoutLogModal('${w.id}')">✎ Sửa</button>
+      container.innerHTML = `
+        <div class="section-header" style="margin-bottom:8px;">
+          <span class="section-title">Biểu đồ lịch sử tập</span>
+          <div class="wh-range-tabs">
+            <button class="btn btn-xs ${workoutChartRange === 7 ? 'btn-primary' : ''}" onclick="setWorkoutChartRange(7)">7 ngày</button>
+            <button class="btn btn-xs ${workoutChartRange === 14 ? 'btn-primary' : ''}" onclick="setWorkoutChartRange(14)">14 ngày</button>
+            <button class="btn btn-xs ${workoutChartRange === 30 ? 'btn-primary' : ''}" onclick="setWorkoutChartRange(30)">30 ngày</button>
           </div>
-        `;
-      });
-
-      container.innerHTML = html;
+        </div>
+        <div class="wh-summary-strip">
+          <div class="wh-summary-box">
+            <div class="wh-summary-val">${logsInRange.length} buổi</div>
+            <div class="wh-summary-lbl">${workoutChartRange} ngày qua</div>
+          </div>
+          <div class="wh-summary-box">
+            <div class="wh-summary-val" style="color:var(--green-text);">${totalMinsInRange > 0 ? formatDurationShortHM(totalMinsInRange) : '—'}</div>
+            <div class="wh-summary-lbl">Tổng thời gian</div>
+          </div>
+          <div class="wh-summary-box">
+            <div class="wh-summary-val">${escapeHtml(topActivity)}</div>
+            <div class="wh-summary-lbl">Tập nhiều nhất</div>
+          </div>
+        </div>
+        <div class="wh-chart-box">
+          <div class="wh-chart-inner">
+            <div class="wh-grid-line" style="top:14px;"><span class="wh-grid-label">${maxLabel}</span></div>
+            <div class="wh-grid-line" style="top:60px;"><span class="wh-grid-label">${midLabel}</span></div>
+            <div class="wh-grid-line" style="top:106px;"><span class="wh-grid-label">0</span></div>
+            ${barsHtml}
+          </div>
+          <div style="font-size:10px; color:var(--text-muted); text-align:center; margin-top:4px;">
+            Chạm vào từng cột ngày để xem chi tiết môn tập &amp; chỉnh sửa
+          </div>
+          ${selectedDayHtml}
+        </div>
+        ${legendHtml}
+        ${listHtml}
+      `;
     }
 
     function openEditWorkoutLogModal(id) {
@@ -4228,6 +4783,8 @@
       document.getElementById('editWorkoutLogId').value = log.id;
       document.getElementById('editWorkoutLogDate').value = log.date || getTodayStr();
       document.getElementById('editWorkoutLogName').value = log.sessionName || '';
+      const dur = getWorkoutLogDurationMins(log);
+      document.getElementById('editWorkoutLogDuration').value = dur > 0 ? Math.round(dur) : '';
       document.getElementById('editWorkoutLogSummary').value = log.summary || '';
       document.getElementById('deleteWorkoutLogConfirmBox').style.display = 'none';
       document.getElementById('editWorkoutLogActions').style.display = 'flex';
@@ -4238,6 +4795,7 @@
       const id = document.getElementById('editWorkoutLogId').value;
       const dateVal = document.getElementById('editWorkoutLogDate').value || getTodayStr();
       const nameVal = document.getElementById('editWorkoutLogName').value.trim();
+      const durVal = Math.max(0, parseInt(document.getElementById('editWorkoutLogDuration').value, 10) || 0);
       const summaryVal = document.getElementById('editWorkoutLogSummary').value.trim();
       if (!id || !nameVal) {
         showToast('Hãy nhập tên buổi tập nhé');
@@ -4247,6 +4805,7 @@
       if (!log) return;
       log.date = dateVal;
       log.sessionName = nameVal;
+      log.durationMins = durVal;
       log.summary = summaryVal;
       log._m = Date.now();
       saveData();
@@ -4467,6 +5026,13 @@
 
         html += `
           <div class="workout-date-row">
+            <label style="font-size:12px; font-weight:600; color:var(--text-muted);">Thời gian tập (tùy chọn)</label>
+            <div style="display:flex; align-items:center; gap:5px;">
+              <input type="number" min="0" inputmode="numeric" class="input" style="width:76px; padding:5px 8px; font-size:12px; text-align:center;" placeholder="VD: 45" value="${escapeHtml(gymWorkoutDurationInput)}" oninput="gymWorkoutDurationInput = this.value;" />
+              <span style="font-size:11px; color:var(--text-muted); font-weight:600;">phút</span>
+            </div>
+          </div>
+          <div class="workout-date-row">
             <label style="font-size:12px; font-weight:600; color:var(--text-muted);">Ngày tập</label>
             <input type="date" class="input" style="width:auto; padding:5px 8px; font-size:12px;" value="${escapeHtml(selectedWorkoutLogDate)}" onchange="selectedWorkoutLogDate = this.value || getTodayStr();" />
           </div>
@@ -4633,20 +5199,29 @@
       const renderTaskCardHtml = (t) => {
         const tag = appData.tags.find(tg => tg.id === t.tagId) || { name: 'Chung', color: '#64748b' };
         const dl = formatDeadlineLabel(t.deadline, t.deadlineTime);
+        const st = getTaskStatus(t);
         return `
           <div class="task-item prio-${t.prio} ${t.done ? 'completed' : ''}" style="${t.done ? '' : getTaskTagBgVars(tag.color)}">
             <button class="prio-circle ${t.prio}" onclick="toggleTaskDone('${t.id}')">${t.done ? '✓' : ''}</button>
             <div style="flex:1; min-width:0;">
-              <div class="task-title" style="font-size:13px; font-weight:600; word-break:break-word;">${escapeHtml(t.title)}</div>
+              <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:6px;">
+                <div class="task-title" style="font-size:13px; font-weight:600; word-break:break-word; flex:1; min-width:0;">${escapeHtml(t.title)}</div>
+                <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+                  <button class="btn btn-xs" style="padding:3px 6px;" title="Chỉnh sửa công việc" onclick="openEditTaskModal('${t.id}')">✎</button>
+                  <button class="btn btn-xs" style="padding:3px 6px;" title="Xóa công việc" onclick="deleteTask('${t.id}')">✕</button>
+                </div>
+              </div>
               <div class="task-meta-row">
                 <span class="prio-pill ${t.prio}">${prioText[t.prio] || 'Thường'}</span>
                 <span class="task-tag-badge" style="background:${tag.color};">${escapeHtml(tag.name)}</span>
+                ${st === 'doing' ? `<span class="task-doing-badge">Đang làm</span>` : ''}
                 ${dl ? `<span class="task-deadline-text ${dl.overdue && !t.done ? 'overdue' : ''}">${escapeHtml(dl.text)}</span>` : ''}
               </div>
-            </div>
-            <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
-              <button class="btn btn-xs" style="padding:3px 6px;" title="Chỉnh sửa công việc" onclick="openEditTaskModal('${t.id}')">✎</button>
-              <button class="btn btn-xs" style="padding:3px 6px;" title="Xóa công việc" onclick="deleteTask('${t.id}')">✕</button>
+              <div class="task-status-row">
+                <button type="button" class="task-status-btn ${st === 'todo' ? 'active-todo' : ''}" onclick="setTaskStatus('${t.id}', 'todo')">Chưa làm</button>
+                <button type="button" class="task-status-btn ${st === 'doing' ? 'active-doing' : ''}" onclick="setTaskStatus('${t.id}', 'doing')">Đang làm</button>
+                <button type="button" class="task-status-btn ${st === 'done' ? 'active-done' : ''}" onclick="setTaskStatus('${t.id}', 'done')">Hoàn thành</button>
+              </div>
             </div>
           </div>
         `;
@@ -4722,6 +5297,7 @@
         prio: newTaskPrio,
         deadline,
         deadlineTime,
+        status: 'todo',
         done: false,
         _m: Date.now()
       });
@@ -4729,6 +5305,23 @@
       document.getElementById('newTaskTime').value = '';
       saveData();
       renderTasksTab();
+    }
+
+    function getTaskStatus(t) {
+      if (!t) return 'todo';
+      if (t.done) return 'done';
+      return t.status === 'doing' ? 'doing' : 'todo';
+    }
+
+    function setTaskStatus(id, status) {
+      const t = appData.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.status = status;
+      t.done = (status === 'done');
+      t._m = Date.now();
+      saveData();
+      renderTasksTab();
+      renderTodaySummaryBox();
     }
 
     function openEditTaskModal(id) {
@@ -4777,9 +5370,11 @@
       const t = appData.tasks.find(x => x.id === id);
       if (t) {
         t.done = !t.done;
+        t.status = t.done ? 'done' : 'todo';
         t._m = Date.now();
         saveData();
         renderTasksTab();
+        renderTodaySummaryBox();
       }
     }
 
