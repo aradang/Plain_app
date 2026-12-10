@@ -1,4 +1,703 @@
-<!-- ... existing code ... -->
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="PLAIN" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>PLAIN</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0f172a;
+      --green: #10b981;
+      --green-bg: #ecfdf5;
+      --green-border: #a7f3d0;
+      --green-text: #047857;
+      --blue: #3b82f6;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+      --blue-text: #1d4ed8;
+      --amber: #f59e0b;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-text: #b45309;
+      --red: #ef4444;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --red-text: #b91c1c;
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #283548;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #f8fafc;
+      --green: #10b981;
+      --green-bg: #062c22;
+      --green-border: #065f46;
+      --green-text: #34d399;
+      --blue: #3b82f6;
+      --blue-bg: #0f2544;
+      --blue-border: #1d4ed8;
+      --blue-text: #60a5fa;
+      --amber: #f59e0b;
+      --amber-bg: #332106;
+      --amber-border: #92400e;
+      --amber-text: #fbbf24;
+      --red: #ef4444;
+      --red-bg: #351015;
+      --red-border: #7f1d1d;
+      --red-text: #f87171;
+    }
+
+    body.dark .btn-primary,
+    body.dark .cal-day.selected,
+    body.dark .session-pill.active,
+    body.dark .tag-chip.active,
+    body.dark .day-pill.active,
+    body.dark .chart-range-btn.active {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #f8fafc;
+    }
+
+    body.dark .mode-pill,
+    body.dark .bedtime-badge,
+    body.dark .micro-step,
+    body.dark .step-check,
+    body.dark .exercise-box,
+    body.dark .tag-chip,
+    body.dark .task-item,
+    body.dark .prio-circle,
+    body.dark .jar-card,
+    body.dark .input,
+    body.dark .select,
+    body.dark .textarea,
+    body.dark .modal-sheet,
+    body.dark .schedule-slot-row,
+    body.dark .whatif-item,
+    body.dark .daily-stat-box,
+    body.dark .streak-stat-box,
+    body.dark .chart-stat-box,
+    body.dark .nothing-item {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    body.dark .cal-day.today,
+    body.dark .subtab-btn.active {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    body.dark .micro-step.done {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .topbar-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .sync-dot.ok { background: var(--green); }
+    .sync-dot.syncing { background: var(--amber); }
+    .sync-dot.err { background: var(--red); }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-family: inherit;
+      transition: opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active { opacity: 0.78; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #ffffff;
+      border-color: var(--green);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: var(--blue);
+    }
+
+    .btn-amber {
+      background: var(--amber);
+      color: #ffffff;
+      border-color: var(--amber);
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red);
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .btn-xs {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 7px;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      padding: 14px 16px;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Smart Countdown Card - Chống rớt hàng tuyệt đối */
+    .smart-card {
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--green-border);
+      background: var(--green-bg);
+      color: var(--text);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .smart-card.day-mode {
+      border-color: #93c5fd;
+      background: var(--blue-bg);
+    }
+
+    body.dark .smart-card.day-mode {
+      border-color: #1d4ed8;
+    }
+
+    .smart-card.day-mode .countdown-big {
+      color: var(--blue-text);
+    }
+
+    .smart-card.danger {
+      border-color: var(--red-border);
+      background: var(--red-bg);
+    }
+
+    .smart-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .smart-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      flex-wrap: nowrap;
+    }
+
+    .mode-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .preview-mode-day {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+    }
+
+    .preview-mode-night {
+      background: #e0e7ff;
+      border-color: #a5b4fc;
+      color: #4338ca;
+    }
+
+    body.dark .preview-mode-day {
+      background: #1e3a8a;
+      border-color: #3b82f6;
+      color: #dbeafe;
+    }
+
+    body.dark .preview-mode-night {
+      background: #312e81;
+      border-color: #6366f1;
+      color: #e0e7ff;
+    }
+
+    .smart-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .countdown-big {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--green-text);
+      white-space: nowrap;
+    }
+
+    .smart-card.danger .countdown-big {
+      color: var(--red-text);
+    }
+
+    .smart-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(15, 23, 42, 0.15);
+      font-size: 12px;
+    }
+
+    body.dark .smart-meta {
+      border-top-color: rgba(248, 250, 252, 0.15);
+    }
+
+    .bedtime-badge {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 390px) {
+      .mode-pill { font-size: 10px; padding: 3px 6px; }
+      .smart-top-actions .btn-xs { font-size: 10px; padding: 4px 6px; }
+    }
+
+    /* Hộp Cần xử lý trong ngày (dưới đồng hồ tab Lịch) */
+    .daily-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .daily-stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .daily-stat-box:active {
+      transform: scale(0.97);
+    }
+
+    .daily-stat-val {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .daily-stat-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+
+    .daily-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .daily-badge.pending {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
+    }
+
+    .daily-badge.clear {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid var(--green-border);
+    }
+
+    /* Calendar */
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-legend {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .line-blue {
+      width: 12px;
+      height: 2.5px;
+      background: var(--blue);
+      display: inline-block;
+      border-radius: 2px;
+    }
+
+    .dot-amber {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      display: inline-block;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekday {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      position: relative;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-day.today {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .cal-day.selected {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .cal-day-markers {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      margin-top: 2px;
+      height: 8px;
+    }
+
+    .cal-workout-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .cal-task-line {
+      width: 14px;
+      height: 2px;
+      background: var(--blue);
+      border-radius: 2px;
+    }
+
+    .cal-expense-dot {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .day-drawer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .day-drawer-task-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13px;
+    }
+
+    .day-drawer-task-row:last-child {
+      border-bottom: none;
+    }
+
+    .day-drawer-workout-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 12.5px;
+    }
+
+    /* Workout Streak Calendar Tracker */
+    .streak-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .streak-stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+
+    .streak-stat-val {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .streak-stat-lbl {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .streak-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .streak-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+
+    .streak-cell {
+      height: 30px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .streak-cell.done {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .streak-cell.missed {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+
+    .streak-cell.today-due {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .streak-cell.rest {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
     .streak-cell.upcoming {
       background: transparent;
       border: 1px dashed var(--border);
@@ -25,266 +724,41 @@
     }
 
     .streak-legend {
-/* ... existing code ... */
-      <!-- Lịch tháng -->
-      <div class="card">
-        <div class="cal-nav">
-          <button class="btn btn-xs" style="min-width:28px;" aria-label="Tháng trước" onclick="changeMonth(-1)">‹</button>
-          <div id="calMonthTitle" style="font-weight:700; font-size:14px;">Tháng 12 / 2026</div>
-          <button class="btn btn-xs" style="min-width:28px;" aria-label="Tháng sau" onclick="changeMonth(1)">›</button>
-        </div>
-
-        <div class="cal-legend">
-<!-- ... existing code ... -->
-    let appData = loadData();
-    let currentMonth = new Date().getMonth();
-    let currentYear = new Date().getFullYear();
-    let workoutTrackerMonth = new Date().getMonth();
-    let workoutTrackerYear = new Date().getFullYear();
-    let selectedCalDate = null;
-    let countdownPreviewMode = 'auto';
-    let newTaskPrio = 'med';
-    let editTaskPrio = 'med';
-    let activeTaskTagFilter = 'all';
-    let isCompletedTasksExpanded = false;
-    let selectedNewTagColor = SOLID_COLORS[0];
-    let editingTagId = null;
-    let selectedJarColor = SOLID_COLORS[0];
-    let textModalAction = '';
-    let activeWorkoutCategory = (Array.isArray(appData.sessions) && appData.sessions.find(s => s.id === appData.activeSessionId)?.type === 'cardio') ? 'cardio' : 'gym';
-// ... existing code ...
-    function formatLocalDateStr(dateObj) {
-      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      flex-wrap: wrap;
     }
 
-    function changeWorkoutTrackerMonth(delta) {
-      workoutTrackerMonth += delta;
-      if (workoutTrackerMonth < 0) {
-        workoutTrackerMonth = 11;
-        workoutTrackerYear--;
-      } else if (workoutTrackerMonth > 11) {
-        workoutTrackerMonth = 0;
-        workoutTrackerYear++;
-      }
-      renderWorkoutStreakTracker();
+    .streak-nudge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
     }
 
-    function resetWorkoutTrackerMonth() {
-      const now = new Date();
-      workoutTrackerMonth = now.getMonth();
-      workoutTrackerYear = now.getFullYear();
-      renderWorkoutStreakTracker();
+    .streak-nudge.good {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border: 1px solid var(--green-border);
     }
 
-    function renderWorkoutStreakTracker() {
-      const container = document.getElementById('workoutStreakCard');
-      if (!container) return;
-
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const todayStr = formatLocalDateStr(today);
-      const workoutDates = new Set(appData.workoutLogs.map(w => w.date));
-      const scheduledDays = appData.schedule.workoutDays.length ? appData.schedule.workoutDays : [1, 3, 5];
-
-      const logDatesSorted = Array.from(workoutDates).sort();
-      const startDateStr = logDatesSorted.length && logDatesSorted[0] < appData.trackerStartDate
-        ? logDatesSorted[0]
-        : (appData.trackerStartDate || todayStr);
-
-      // Tính chuỗi hiện tại theo đúng các ngày có lịch tập
-      let currentStreak = 0;
-      let lastScheduledMissed = false;
-      let checkedPrevScheduled = false;
-
-      for (let i = 0; i < 180; i++) {
-        const d = new Date(today);
-        d.setDate(today.getDate() - i);
-        const dStr = formatLocalDateStr(d);
-        const dayIdx = d.getDay() === 0 ? 7 : d.getDay();
-        const isSched = scheduledDays.includes(dayIdx);
-        const isDone = workoutDates.has(dStr);
-
-        if (i === 0) {
-          if (isDone) currentStreak++;
-          continue;
-        }
-        if (dStr < startDateStr) break;
-
-        if (isDone) {
-          currentStreak++;
-          if (isSched && !checkedPrevScheduled) checkedPrevScheduled = true;
-        } else if (isSched) {
-          if (!checkedPrevScheduled) {
-            lastScheduledMissed = true;
-            checkedPrevScheduled = true;
-          }
-          break;
-        }
-      }
-
-      // Cập nhật kỷ lục chuỗi dài nhất
-      if (currentStreak > (appData.bestWorkoutStreak || 0)) {
-        appData.bestWorkoutStreak = currentStreak;
-        saveData({ background: true });
-      }
-      const bestStreak = Math.max(appData.bestWorkoutStreak || 0, currentStreak);
-
-      // Tính lịch & thống kê đúng theo tháng đang xem
-      const viewYear = workoutTrackerYear;
-      const viewMonth = workoutTrackerMonth;
-      const viewMonthNum = viewMonth + 1;
-      const viewMonthPrefix = `${viewYear}-${String(viewMonthNum).padStart(2, '0')}`;
-      const isViewingCurrentMonth = (viewYear === today.getFullYear() && viewMonth === today.getMonth());
-      const daysInViewMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-      const firstDayOfMonth = new Date(viewYear, viewMonth, 1);
-      let startOffset = firstDayOfMonth.getDay() - 1;
-      if (startOffset < 0) startOffset = 6;
-
-      const workoutsInViewMonth = appData.workoutLogs.filter(w => String(w.date || '').startsWith(viewMonthPrefix)).length;
-      let scheduledInViewMonth = 0;
-      let missedInViewMonth = 0;
-      let cellsHtml = '';
-
-      for (let i = 0; i < startOffset; i++) {
-        cellsHtml += `<div class="streak-cell empty"></div>`;
-      }
-
-      for (let dayNum = 1; dayNum <= daysInViewMonth; dayNum++) {
-        const d = new Date(viewYear, viewMonth, dayNum);
-        const dStr = formatLocalDateStr(d);
-        const dayIdx = d.getDay() === 0 ? 7 : d.getDay();
-        const isSched = scheduledDays.includes(dayIdx);
-        const isDone = workoutDates.has(dStr);
-        const isToday = dStr === todayStr;
-
-        if (isSched) scheduledInViewMonth++;
-        if (dStr < todayStr && dStr >= startDateStr && isSched && !isDone) {
-          missedInViewMonth++;
-        }
-
-        let cls = 'rest';
-        let title = `${dayNum}/${viewMonthNum} • Ngày nghỉ`;
-        if (dStr > todayStr) {
-          cls = 'upcoming';
-          title = `${dayNum}/${viewMonthNum} • Sắp tới`;
-        } else if (isDone) {
-          cls = 'done';
-          title = `${dayNum}/${viewMonthNum} • Đã tập`;
-        } else if (isToday) {
-          cls = isSched ? 'today-due' : 'rest';
-          title = isSched ? 'Hôm nay có lịch tập' : 'Hôm nay nghỉ theo lịch';
-        } else if (isSched && dStr >= startDateStr) {
-          cls = 'missed';
-          title = `${dayNum}/${viewMonthNum} • Bị gãy lịch tập`;
-        }
-
-        cellsHtml += `<div class="streak-cell ${cls}${isToday ? ' today-mark' : ''}" title="${title}">${dayNum}</div>`;
-      }
-
-      // Thông điệp nhắc giữ chuỗi
-      const todayIdx = today.getDay() === 0 ? 7 : today.getDay();
-      const isTodaySched = scheduledDays.includes(todayIdx);
-      const isTodayDone = workoutDates.has(todayStr);
-      let nudgeClass = '';
-      let nudgeText = '';
-
-      if (isTodayDone) {
-        nudgeClass = 'good';
-        nudgeText = `Tuyệt vời! Bạn đã giữ vững chuỗi ${currentStreak} buổi hôm nay.`;
-      } else if (isTodaySched) {
-        if (currentStreak > 0) {
-          nudgeClass = 'warn';
-          nudgeText = `Hôm nay có lịch tập — Đừng để đứt chuỗi ${currentStreak} buổi nhé!`;
-        } else if (lastScheduledMissed) {
-          nudgeClass = 'danger';
-          nudgeText = 'Buổi trước bị gãy — Quy tắc vàng: Không bỏ 2 buổi liên tiếp!';
-        } else {
-          nudgeClass = 'warn';
-          nudgeText = 'Hôm nay có lịch tập — Hoàn thành để mở chuỗi ngày đầu tiên!';
-        }
-      } else {
-        if (lastScheduledMissed) {
-          nudgeClass = 'danger';
-          nudgeText = 'Buổi trước bị gãy — Nghỉ hồi phục hôm nay, quay lại ngay buổi tới nhé!';
-        } else {
-          nudgeText = `Hôm nay là ngày nghỉ theo lịch — Chuỗi ${currentStreak} buổi vẫn an toàn.`;
-        }
-      }
-
-      container.innerHTML = `
-        <div class="section-header" style="margin-bottom:8px;">
-          <span class="section-title">Chuỗi &amp; lịch tập luyện</span>
-          <div class="streak-nav">
-            ${!isViewingCurrentMonth ? `<button class="btn btn-xs" onclick="resetWorkoutTrackerMonth()">Tháng này</button>` : ''}
-            <button class="btn btn-xs" style="min-width:26px;" aria-label="Tháng trước" onclick="changeWorkoutTrackerMonth(-1)">‹</button>
-            <span style="font-size:12px; font-weight:700; min-width:86px; text-align:center;">Tháng ${viewMonthNum} / ${viewYear}</span>
-            <button class="btn btn-xs" style="min-width:26px;" aria-label="Tháng sau" onclick="changeWorkoutTrackerMonth(1)">›</button>
-          </div>
-        </div>
-        <div class="streak-stats">
-          <div class="streak-stat-box">
-            <div class="streak-stat-val" style="color:var(--green-text);">${currentStreak}</div>
-            <div class="streak-stat-lbl">Chuỗi hiện tại</div>
-          </div>
-          <div class="streak-stat-box" title="Đã tập ${workoutsInViewMonth} buổi trên tổng ${scheduledInViewMonth} buổi theo lịch">
-            <div class="streak-stat-val" style="color:var(--blue-text);">${workoutsInViewMonth}/${scheduledInViewMonth}</div>
-            <div class="streak-stat-lbl">Số buổi đã tập</div>
-          </div>
-          <div class="streak-stat-box">
-            <div class="streak-stat-val">${bestStreak}</div>
-            <div class="streak-stat-lbl">Kỷ lục</div>
-          </div>
-          <div class="streak-stat-box">
-            <div class="streak-stat-val" style="color:${missedInViewMonth > 0 ? 'var(--red-text)' : 'var(--text)'};">${missedInViewMonth}</div>
-            <div class="streak-stat-lbl">Số buổi gãy</div>
-          </div>
-        </div>
-        <div class="streak-weekdays">
-          <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
-        </div>
-        <div class="streak-grid">${cellsHtml}</div>
-        <div class="streak-legend">
-          <span class="legend-item"><span class="dot-green"></span>Đã tập</span>
-          <span class="legend-item"><span style="width:7px; height:7px; border-radius:2px; background:#ef4444; display:inline-block;"></span>Bị gãy</span>
-          <span class="legend-item"><span style="width:7px; height:7px; border-radius:2px; background:var(--border); display:inline-block;"></span>Ngày nghỉ</span>
-        </div>
-        <div class="streak-nudge ${nudgeClass}">${nudgeText}</div>
-      `;
+    .streak-nudge.warn {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      border: 1px solid var(--amber-border);
     }
 
-    function renderWorkoutTab() {
-// ... existing code ...
-    // Đăng ký Service Worker cho PWA khi chạy trên HTTPS
-    try {
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
-        });
-      }
-    } catch (e) {}
-// ... existing code ...
-    // Khởi tạo ứng dụng an toàn
-    function initPlainApp() {
-      try {
-        applyDarkMode();
-        renderSmartCountdown();
-        renderCalendar();
-        renderSyncModalUI();
-        if (!handleHashQuickConnect() && loadSyncConfig()?.token) {
-          lastAutoPullTs = Date.now();
-          syncWithGithub('auto');
-        }
-        setInterval(renderSmartCountdown, 30000);
-      } catch (err) {
-        console.error('PLAIN init error:', err);
-      }
+    .streak-nudge.danger {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid var(--red-border);
     }
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initPlainApp);
-    } else {
-      initPlainApp();
-    }
-  </script>
-</body>
-</html>
+    /* Workout Connected Flow */
+    .unified-workout {
+      background:
