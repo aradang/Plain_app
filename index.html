@@ -694,9 +694,9 @@
 
     .session-tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 6px;
+      padding-bottom: 4px;
       margin-bottom: 10px;
     }
 
@@ -705,6 +705,7 @@
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
+      color: var(--text);
       font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
@@ -715,6 +716,17 @@
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
+    }
+
+    .session-pill.quick-preset {
+      background: transparent;
+      border-style: dashed;
+      color: var(--text-muted);
+    }
+
+    .session-pill.quick-preset:hover {
+      border-color: var(--text-muted);
+      color: var(--text);
     }
 
     .exercise-box {
@@ -756,53 +768,35 @@
       margin-top: 10px;
     }
 
-    .cardio-inputs-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.35fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
     .cardio-time-row {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
     }
 
     .cardio-time-field {
-      position: relative;
       display: flex;
       align-items: center;
+      gap: 4px;
     }
 
     .cardio-time-field .input {
-      padding: 6px 36px 6px 8px;
+      padding: 6px;
+      text-align: center;
       min-width: 0;
     }
 
-    .cardio-time-field .input::-webkit-outer-spin-button,
-    .cardio-time-field .input::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    .cardio-time-field .input[type="number"] {
-      -moz-appearance: textfield;
-    }
-
     .cardio-time-unit {
-      position: absolute;
-      right: 8px;
       font-size: 11px;
-      font-weight: 600;
       color: var(--text-muted);
-      pointer-events: none;
+      font-weight: 600;
+      flex-shrink: 0;
     }
 
     .cardio-dist-row {
       display: grid;
-      grid-template-columns: 1fr 62px;
-      gap: 5px;
+      grid-template-columns: 1fr 64px;
+      gap: 6px;
     }
 
     .workout-date-row {
@@ -812,10 +806,6 @@
       gap: 8px;
       margin-top: 8px;
       margin-bottom: 6px;
-      padding: 6px 10px;
-      border-radius: 9px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
     }
 
     .drawer-workout-row {
@@ -824,13 +814,13 @@
       justify-content: space-between;
       gap: 8px;
       padding: 6px 8px;
+      margin-top: 5px;
       border-radius: 8px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      margin-top: 5px;
     }
 
-    /* Công việc & Mức độ ưu tiên màu đơn phẳng */
+    /* Công việc & Tag */
     .tag-bar {
       display: flex;
       gap: 6px;
@@ -901,8 +891,7 @@
     .task-item.completed {
       background: var(--surface-alt);
       border-left-color: #94a3b8;
-      padding: 8px 10px;
-      opacity: 0.82;
+      opacity: 0.85;
     }
 
     .task-item.completed .prio-circle {
@@ -910,40 +899,31 @@
       border-color: #94a3b8;
     }
 
-    .task-item.completed .prio-pill {
-      background: var(--border);
-      color: var(--text-muted);
-    }
-
-    .task-item.completed .task-tag-badge {
-      background: #94a3b8 !important;
-      color: #ffffff;
-    }
-
     .task-item.completed .task-title {
       text-decoration: line-through;
       color: var(--text-muted);
     }
 
+    .task-item.completed .prio-pill,
+    .task-item.completed .task-tag-badge {
+      background: var(--border) !important;
+      color: var(--text-muted) !important;
+    }
+
     .done-group-toggle {
       width: 100%;
-      margin-top: 10px;
-      margin-bottom: 8px;
-      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      margin: 10px 0 8px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--text-muted);
       font-size: 12px;
       font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       cursor: pointer;
-    }
-
-    .done-group-toggle:active {
-      opacity: 0.8;
     }
 
     .prio-pill {
@@ -984,7 +964,7 @@
       color: var(--red-text);
     }
 
-    /* Lưới hũ tiền */
+    /* Tab con & Lưới hũ tiền */
     .subtab-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1070,7 +1050,6 @@
       color: var(--text-muted);
     }
 
-    /* Ô nhập liệu */
     .form-group {
       margin-bottom: 10px;
     }
@@ -3815,21 +3794,16 @@
 
     function ensureCardioData(sess) {
       if (!sess.cardio || typeof sess.cardio !== 'object') {
-        sess.cardio = {
-          hours: '',
-          minutes: '',
-          seconds: '',
-          distance: '',
-          unit: /bơi/i.test(sess.name || '') ? 'm' : 'km',
-          note: ''
-        };
+        sess.cardio = { hours: '', minutes: '', seconds: '', distance: '', unit: 'km', note: '' };
       } else {
         if (sess.cardio.hours === undefined) sess.cardio.hours = '';
         if (sess.cardio.minutes === undefined) {
-          sess.cardio.minutes = sess.cardio.duration ? String(sess.cardio.duration) : '';
-          sess.cardio.duration = '';
+          sess.cardio.minutes = sess.cardio.duration !== undefined && sess.cardio.duration !== '' ? String(sess.cardio.duration) : '';
         }
         if (sess.cardio.seconds === undefined) sess.cardio.seconds = '';
+        if (sess.cardio.distance === undefined) sess.cardio.distance = '';
+        if (!sess.cardio.unit) sess.cardio.unit = 'km';
+        if (sess.cardio.note === undefined) sess.cardio.note = '';
       }
       return sess.cardio;
     }
@@ -3839,19 +3813,31 @@
       const h = parseInt(obj.hours, 10) || 0;
       const m = parseInt(obj.minutes, 10) || 0;
       const s = parseInt(obj.seconds, 10) || 0;
-      if (h > 0 || m > 0 || s > 0) {
-        if (h > 0 && m === 0 && s === 0) return `${h} giờ`;
-        if (h === 0 && m > 0 && s === 0) return `${m} phút`;
-        if (h === 0 && m === 0 && s > 0) return `${s} giây`;
-        const parts = [];
-        if (h > 0) parts.push(`${h}g`);
-        if (m > 0) parts.push(`${m}p`);
-        if (s > 0) parts.push(`${s}s`);
-        return parts.join(' ');
+      if (h === 0 && m === 0 && s === 0) {
+        if (obj.duration) return `${obj.duration} phút`;
+        return '';
       }
-      if (obj.duration) return `${obj.duration} phút`;
-      return '';
+      if (h === 0 && s === 0) return `${m} phút`;
+      const parts = [];
+      if (h > 0) parts.push(`${h}g`);
+      if (m > 0 || (h > 0 && s > 0)) parts.push(`${m}p`);
+      if (s > 0) parts.push(`${s}s`);
+      return parts.join(' ');
     }
+
+    const CARDIO_QUICK_PRESETS = [
+      { name: 'Bơi', unit: 'm' },
+      { name: 'Đạp xe', unit: 'km' },
+      { name: 'Đi bộ', unit: 'km' },
+      { name: 'Chạy bộ', unit: 'km' }
+    ];
+
+    const GYM_QUICK_PRESETS = [
+      { name: 'Thân trên' },
+      { name: 'Thân dưới' },
+      { name: 'Chân & Mông' },
+      { name: 'Toàn thân' }
+    ];
 
     function quickAddCardioSession(name, unit) {
       const existing = appData.sessions.find(
@@ -3873,6 +3859,30 @@
       };
       appData.sessions.push(newSess);
       activeWorkoutCategory = 'cardio';
+      appData.activeSessionId = newSess.id;
+      saveData();
+      renderWorkoutSessions();
+    }
+
+    function quickAddGymSession(name) {
+      const existing = appData.sessions.find(
+        s => getSessionType(s) === 'gym' && s.name.trim().toLowerCase() === name.trim().toLowerCase()
+      );
+      if (existing) {
+        activeWorkoutCategory = 'gym';
+        appData.activeSessionId = existing.id;
+        renderWorkoutSessions();
+        return;
+      }
+      const newSess = {
+        id: 'sess_' + Date.now(),
+        name,
+        type: 'gym',
+        exercises: [],
+        _m: Date.now()
+      };
+      appData.sessions.push(newSess);
+      activeWorkoutCategory = 'gym';
       appData.activeSessionId = newSess.id;
       saveData();
       renderWorkoutSessions();
@@ -4280,6 +4290,7 @@
       if (addBtn) addBtn.textContent = activeWorkoutCategory === 'cardio' ? '+ Thêm môn' : '+ Thêm buổi tập';
 
       const catSessions = appData.sessions.filter(s => getSessionType(s) === activeWorkoutCategory);
+      const existingNames = new Set(catSessions.map(s => (s.name || '').trim().toLowerCase()));
 
       if (!catSessions.length) {
         tabsRow.innerHTML = '';
@@ -4288,17 +4299,17 @@
             <div style="text-align:center; padding:16px 10px; border:1px dashed var(--border); border-radius:10px; color:var(--text-muted); font-size:12px;">
               Chưa có môn Cardio nào. Chọn nhanh bên dưới hoặc bấm <strong>+ Thêm môn</strong>.
               <div class="cardio-quick-chips">
-                <button class="btn btn-xs" onclick="quickAddCardioSession('Bơi', 'm')">+ Bơi</button>
-                <button class="btn btn-xs" onclick="quickAddCardioSession('Đạp xe', 'km')">+ Đạp xe</button>
-                <button class="btn btn-xs" onclick="quickAddCardioSession('Đi bộ', 'km')">+ Đi bộ</button>
-                <button class="btn btn-xs" onclick="quickAddCardioSession('Chạy bộ', 'km')">+ Chạy bộ</button>
+                ${CARDIO_QUICK_PRESETS.map(p => `<button class="btn btn-xs" onclick="quickAddCardioSession('${p.name}', '${p.unit}')">+ ${p.name}</button>`).join('')}
               </div>
             </div>
           `;
         } else {
           container.innerHTML = `
-            <div style="text-align:center; padding:18px 10px; border:1px dashed var(--border); border-radius:10px; color:var(--text-muted); font-size:12px;">
-              Chưa có buổi tập Gym nào. Bấm <strong>+ Thêm buổi tập</strong> ở góc trên để tự tạo lịch tập của bạn.
+            <div style="text-align:center; padding:16px 10px; border:1px dashed var(--border); border-radius:10px; color:var(--text-muted); font-size:12px;">
+              Chưa có buổi tập Gym nào. Chọn nhanh bên dưới hoặc bấm <strong>+ Thêm buổi tập</strong>.
+              <div class="cardio-quick-chips">
+                ${GYM_QUICK_PRESETS.map(p => `<button class="btn btn-xs" onclick="quickAddGymSession('${p.name}')">+ ${p.name}</button>`).join('')}
+              </div>
             </div>
           `;
         }
@@ -4309,22 +4320,33 @@
         appData.activeSessionId = catSessions[0].id;
       }
 
-      tabsRow.innerHTML = catSessions.map(s => `
+      const existingPillsHtml = catSessions.map(s => `
         <button class="session-pill ${s.id === appData.activeSessionId ? 'active' : ''}" onclick="selectWorkoutSession('${s.id}')">
           ${escapeHtml(s.name)}
         </button>
       `).join('');
 
-      const activeSess = catSessions.find(s => s.id === appData.activeSessionId);
+      const remainingPresetsHtml = activeWorkoutCategory === 'cardio'
+        ? CARDIO_QUICK_PRESETS
+            .filter(p => !existingNames.has(p.name.toLowerCase()))
+            .map(p => `<button class="session-pill quick-preset" onclick="quickAddCardioSession('${p.name}', '${p.unit}')">+ ${p.name}</button>`)
+            .join('')
+        : GYM_QUICK_PRESETS
+            .filter(p => !existingNames.has(p.name.toLowerCase()))
+            .map(p => `<button class="session-pill quick-preset" onclick="quickAddGymSession('${p.name}')">+ ${p.name}</button>`)
+            .join('');
 
-      // Giao diện riêng cho Cardio (không bắt thêm bài tập / set)
-      if (activeWorkoutCategory === 'cardio') {
+      tabsRow.innerHTML = existingPillsHtml + remainingPresetsHtml;
+
+      const activeSess = appData.sessions.find(s => s.id === appData.activeSessionId);
+      if (getSessionType(activeSess) === 'cardio') {
         const c = ensureCardioData(activeSess);
-        const prev = appData.exerciseHistory['cardio:' + activeSess.name.trim().toLowerCase()];
-        let prevDetailParts = [];
+        const key = 'cardio:' + activeSess.name.trim().toLowerCase();
+        const prev = appData.exerciseHistory[key];
+        const prevDetailParts = [];
         if (prev) {
           const prevDur = formatCardioDuration(prev);
-          if (prevDur) prevDetailParts.push(escapeHtml(prevDur));
+          if (prevDur) prevDetailParts.push(prevDur);
           if (prev.distance) prevDetailParts.push(`${escapeHtml(prev.distance)} ${escapeHtml(prev.unit || 'km')}`);
         }
         const prevText = prev
