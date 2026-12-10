@@ -763,6 +763,42 @@
       margin-bottom: 8px;
     }
 
+    .cardio-time-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .cardio-time-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .cardio-time-field .input {
+      padding: 6px 36px 6px 8px;
+      min-width: 0;
+    }
+
+    .cardio-time-field .input::-webkit-outer-spin-button,
+    .cardio-time-field .input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .cardio-time-field .input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .cardio-time-unit {
+      position: absolute;
+      right: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
     .cardio-dist-row {
       display: grid;
       grid-template-columns: 1fr 62px;
@@ -3780,13 +3816,41 @@
     function ensureCardioData(sess) {
       if (!sess.cardio || typeof sess.cardio !== 'object') {
         sess.cardio = {
-          duration: '',
+          hours: '',
+          minutes: '',
+          seconds: '',
           distance: '',
           unit: /bơi/i.test(sess.name || '') ? 'm' : 'km',
           note: ''
         };
+      } else {
+        if (sess.cardio.hours === undefined) sess.cardio.hours = '';
+        if (sess.cardio.minutes === undefined) {
+          sess.cardio.minutes = sess.cardio.duration ? String(sess.cardio.duration) : '';
+          sess.cardio.duration = '';
+        }
+        if (sess.cardio.seconds === undefined) sess.cardio.seconds = '';
       }
       return sess.cardio;
+    }
+
+    function formatCardioDuration(obj) {
+      if (!obj) return '';
+      const h = parseInt(obj.hours, 10) || 0;
+      const m = parseInt(obj.minutes, 10) || 0;
+      const s = parseInt(obj.seconds, 10) || 0;
+      if (h > 0 || m > 0 || s > 0) {
+        if (h > 0 && m === 0 && s === 0) return `${h} giờ`;
+        if (h === 0 && m > 0 && s === 0) return `${m} phút`;
+        if (h === 0 && m === 0 && s > 0) return `${s} giây`;
+        const parts = [];
+        if (h > 0) parts.push(`${h}g`);
+        if (m > 0) parts.push(`${m}p`);
+        if (s > 0) parts.push(`${s}s`);
+        return parts.join(' ');
+      }
+      if (obj.duration) return `${obj.duration} phút`;
+      return '';
     }
 
     function quickAddCardioSession(name, unit) {
@@ -3803,7 +3867,7 @@
         id: 'sess_' + Date.now(),
         name,
         type: 'cardio',
-        cardio: { duration: '', distance: '', unit: unit || 'km', note: '' },
+        cardio: { hours: '', minutes: '', seconds: '', distance: '', unit: unit || 'km', note: '' },
         exercises: [],
         _m: Date.now()
       };
@@ -3874,7 +3938,7 @@
               id: 'sess_' + Date.now(),
               name: val,
               type: 'cardio',
-              cardio: { duration: '', distance: '', unit: /bơi/i.test(val) ? 'm' : 'km', note: '' },
+              cardio: { hours: '', minutes: '', seconds: '', distance: '', unit: /bơi/i.test(val) ? 'm' : 'km', note: '' },
               exercises: [],
               _m: Date.now()
             }
@@ -4019,14 +4083,18 @@
         if (!prevHist || !prevHist.date || logDate >= prevHist.date) {
           appData.exerciseHistory[key] = {
             date: logDate,
-            duration: c.duration || '',
+            hours: c.hours || '',
+            minutes: c.minutes || '',
+            seconds: c.seconds || '',
+            duration: '',
             distance: c.distance || '',
             unit: c.unit || 'km',
             note: c.note || ''
           };
         }
         const parts = [];
-        if (c.duration) parts.push(`${c.duration} phút`);
+        const durText = formatCardioDuration(c);
+        if (durText) parts.push(durText);
         if (c.distance) parts.push(`${c.distance} ${c.unit || 'km'}`);
         if (c.note) parts.push(c.note);
 
@@ -4255,7 +4323,8 @@
         const prev = appData.exerciseHistory['cardio:' + activeSess.name.trim().toLowerCase()];
         let prevDetailParts = [];
         if (prev) {
-          if (prev.duration) prevDetailParts.push(`${escapeHtml(prev.duration)} phút`);
+          const prevDur = formatCardioDuration(prev);
+          if (prevDur) prevDetailParts.push(escapeHtml(prevDur));
           if (prev.distance) prevDetailParts.push(`${escapeHtml(prev.distance)} ${escapeHtml(prev.unit || 'km')}`);
         }
         const prevText = prev
@@ -4273,20 +4342,31 @@
           <div class="exercise-box">
             <strong style="font-size:13px;">${escapeHtml(activeSess.name)}</strong>
             <div class="prev-record">${prevText}</div>
-            <div class="cardio-inputs-grid">
-              <div>
-                <label class="form-label" style="font-size:11px; color:var(--text-muted);">Thời gian (phút)</label>
-                <input class="input" type="number" inputmode="decimal" style="padding:6px 8px;" placeholder="VD: 45" value="${escapeHtml(c.duration)}" oninput="updateCardioField('duration', this.value)" />
-              </div>
-              <div>
-                <label class="form-label" style="font-size:11px; color:var(--text-muted);">Quãng đường</label>
-                <div class="cardio-dist-row">
-                  <input class="input" type="number" inputmode="decimal" style="padding:6px 8px;" placeholder="VD: 10" value="${escapeHtml(c.distance)}" oninput="updateCardioField('distance', this.value)" />
-                  <select class="select" style="padding:6px 4px; font-size:12px;" onchange="updateCardioField('unit', this.value)">
-                    <option value="km" ${c.unit === 'km' ? 'selected' : ''}>km</option>
-                    <option value="m" ${c.unit === 'm' ? 'selected' : ''}>m</option>
-                  </select>
+            <div style="margin-bottom:8px;">
+              <label class="form-label" style="font-size:11px; color:var(--text-muted);">Thời gian</label>
+              <div class="cardio-time-row">
+                <div class="cardio-time-field">
+                  <input class="input" type="number" min="0" inputmode="numeric" placeholder="0" value="${escapeHtml(c.hours)}" oninput="updateCardioField('hours', this.value)" />
+                  <span class="cardio-time-unit">giờ</span>
                 </div>
+                <div class="cardio-time-field">
+                  <input class="input" type="number" min="0" inputmode="numeric" placeholder="0" value="${escapeHtml(c.minutes)}" oninput="updateCardioField('minutes', this.value)" />
+                  <span class="cardio-time-unit">phút</span>
+                </div>
+                <div class="cardio-time-field">
+                  <input class="input" type="number" min="0" inputmode="numeric" placeholder="0" value="${escapeHtml(c.seconds)}" oninput="updateCardioField('seconds', this.value)" />
+                  <span class="cardio-time-unit">giây</span>
+                </div>
+              </div>
+            </div>
+            <div style="margin-bottom:8px;">
+              <label class="form-label" style="font-size:11px; color:var(--text-muted);">Quãng đường</label>
+              <div class="cardio-dist-row">
+                <input class="input" type="number" inputmode="decimal" style="padding:6px 8px;" placeholder="VD: 10" value="${escapeHtml(c.distance)}" oninput="updateCardioField('distance', this.value)" />
+                <select class="select" style="padding:6px 4px; font-size:12px;" onchange="updateCardioField('unit', this.value)">
+                  <option value="km" ${c.unit === 'km' ? 'selected' : ''}>km</option>
+                  <option value="m" ${c.unit === 'm' ? 'selected' : ''}>m</option>
+                </select>
               </div>
             </div>
             <input class="input" style="padding:6px 8px; font-size:12px;" placeholder="Ghi chú (VD: Bơi ếch, đạp quanh công viên, nhịp tim ổn...)" value="${escapeHtml(c.note)}" oninput="updateCardioField('note', this.value)" />
