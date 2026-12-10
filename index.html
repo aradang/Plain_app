@@ -748,6 +748,52 @@
       color: var(--text-muted);
     }
 
+    .cardio-quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .cardio-inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cardio-dist-row {
+      display: grid;
+      grid-template-columns: 1fr 62px;
+      gap: 5px;
+    }
+
+    .workout-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      margin-bottom: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .drawer-workout-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-top: 5px;
+    }
+
     /* Công việc & Mức độ ưu tiên màu đơn phẳng */
     .tag-bar {
       display: flex;
@@ -1920,13 +1966,21 @@
         <div class="workout-part">
           <div class="section-header">
             <span class="section-title">Lịch tập của bạn</span>
-            <button class="btn btn-xs btn-primary" onclick="openTextInputModal('add_session')">+ Thêm buổi tập</button>
+            <button id="addSessionBtn" class="btn btn-xs btn-primary" onclick="openTextInputModal('add_session')">+ Thêm buổi tập</button>
+          </div>
+
+          <div class="subtab-switch" style="margin-bottom:10px;">
+            <button id="workout-cat-gym-btn" class="subtab-btn active" onclick="switchWorkoutCategory('gym')">Gym</button>
+            <button id="workout-cat-cardio-btn" class="subtab-btn" onclick="switchWorkoutCategory('cardio')">Cardio</button>
           </div>
 
           <div id="sessionTabsRow" class="session-tabs"></div>
           <div id="activeSessionContainer"></div>
         </div>
       </div>
+
+      <!-- Lịch sử buổi tập đã lưu (có nút sửa) -->
+      <div id="workoutHistoryCard" class="card" style="margin-top:12px;"></div>
     </section>
 
     <!-- TAB 3: CÔNG VIỆC -->
@@ -2260,6 +2314,40 @@
       <div style="display:flex; gap:8px;">
         <button class="btn" style="flex:1;" onclick="closeModal('confirmDeleteModal')">Hủy</button>
         <button class="btn btn-red" style="flex:1;" onclick="confirmDeleteSession()">Xóa buổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Chỉnh sửa buổi tập đã lưu -->
+  <div id="editWorkoutLogModal" class="modal-backdrop" onclick="backdropClose(event, 'editWorkoutLogModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <strong>Chỉnh sửa buổi tập đã lưu</strong>
+        <button class="btn btn-xs" onclick="closeModal('editWorkoutLogModal')">Đóng</button>
+      </div>
+      <input type="hidden" id="editWorkoutLogId" />
+      <div class="form-group">
+        <label class="form-label">Ngày tập</label>
+        <input id="editWorkoutLogDate" class="input" type="date" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tên buổi tập / Môn tập</label>
+        <input id="editWorkoutLogName" class="input" type="text" placeholder="VD: Buổi A, Bơi, Đạp xe..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Chi tiết / Ghi chú buổi tập</label>
+        <textarea id="editWorkoutLogSummary" class="input" rows="3" style="resize:vertical;" placeholder="VD: 45 phút • 10 km hoặc chi tiết các bài tập..."></textarea>
+      </div>
+      <div id="deleteWorkoutLogConfirmBox" class="alert-box" style="display:none;">
+        <div style="font-weight:700; margin-bottom:6px;">Bạn có chắc muốn xóa buổi tập này khỏi lịch sử?</div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-xs" style="flex:1;" onclick="cancelDeleteWorkoutLog()">Hủy</button>
+          <button type="button" class="btn btn-xs btn-red" style="flex:1;" onclick="confirmDeleteWorkoutLog()">Xác nhận xóa</button>
+        </div>
+      </div>
+      <div id="editWorkoutLogActions" style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-red" onclick="requestDeleteWorkoutLog()">Xóa</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveWorkoutLogEdit()">Lưu thay đổi</button>
       </div>
     </div>
   </div>
@@ -2675,6 +2763,8 @@
     let editingTagId = null;
     let selectedJarColor = SOLID_COLORS[0];
     let textModalAction = '';
+    let activeWorkoutCategory = (appData.sessions.find(s => s.id === appData.activeSessionId)?.type === 'cardio') ? 'cardio' : 'gym';
+    let selectedWorkoutLogDate = getTodayStr();
     let pieFilterMode = 'month';
     let showSavingsAmounts = false;
     let isJarEditUnlocked = true;
@@ -3304,7 +3394,21 @@
         content += `<div style="font-size:12px; color:var(--text-muted);">Chưa có ghi nhận nào trong ngày này.</div>`;
       } else {
         if (workouts.length) {
-          content += `<div style="font-size:12px; margin-bottom:6px;"><strong style="color:var(--green-text);">● Tập luyện:</strong> ${workouts.map(w => escapeHtml(w.sessionName + (w.summary ? ' (' + w.summary + ')' : ''))).join('; ')}</div>`;
+          ensureWorkoutLogIds();
+          const workoutRowsHtml = workouts.map(w => `
+            <div class="drawer-workout-row">
+              <div style="flex:1; min-width:0; word-break:break-word;">
+                <strong>${escapeHtml(w.sessionName)}</strong>${w.summary ? `<div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${escapeHtml(w.summary)}</div>` : ''}
+              </div>
+              <button class="btn btn-xs" style="padding:3px 6px; flex-shrink:0;" title="Chỉnh sửa buổi tập" onclick="openEditWorkoutLogModal('${w.id}')">✎</button>
+            </div>
+          `).join('');
+          content += `
+            <div style="font-size:12px; margin-bottom:8px;">
+              <strong style="color:var(--green-text);">● Tập luyện:</strong>
+              ${workoutRowsHtml}
+            </div>
+          `;
         }
         if (tasks.length) {
           const sortedDayTasks = tasks.slice().sort((a, b) => (a.deadlineTime || '99:99').localeCompare(b.deadlineTime || '99:99'));
@@ -3590,6 +3694,7 @@
         : '<span>Tick xong 3 bước mồi để mở khóa nhịp tập bên dưới</span>';
 
       renderWorkoutSessions();
+      renderWorkoutLogsHistory();
     }
 
     function toggleMicroStep(idx) {
@@ -3659,19 +3764,85 @@
       openModal('textInputModal');
     }
 
+    function getSessionType(sess) {
+      return sess && sess.type === 'cardio' ? 'cardio' : 'gym';
+    }
+
+    function switchWorkoutCategory(cat) {
+      activeWorkoutCategory = cat === 'cardio' ? 'cardio' : 'gym';
+      const catSessions = appData.sessions.filter(s => getSessionType(s) === activeWorkoutCategory);
+      if (!catSessions.some(s => s.id === appData.activeSessionId)) {
+        appData.activeSessionId = catSessions.length ? catSessions[0].id : null;
+      }
+      renderWorkoutSessions();
+    }
+
+    function ensureCardioData(sess) {
+      if (!sess.cardio || typeof sess.cardio !== 'object') {
+        sess.cardio = {
+          duration: '',
+          distance: '',
+          unit: /bơi/i.test(sess.name || '') ? 'm' : 'km',
+          note: ''
+        };
+      }
+      return sess.cardio;
+    }
+
+    function quickAddCardioSession(name, unit) {
+      const existing = appData.sessions.find(
+        s => getSessionType(s) === 'cardio' && s.name.trim().toLowerCase() === name.trim().toLowerCase()
+      );
+      if (existing) {
+        activeWorkoutCategory = 'cardio';
+        appData.activeSessionId = existing.id;
+        renderWorkoutSessions();
+        return;
+      }
+      const newSess = {
+        id: 'sess_' + Date.now(),
+        name,
+        type: 'cardio',
+        cardio: { duration: '', distance: '', unit: unit || 'km', note: '' },
+        exercises: [],
+        _m: Date.now()
+      };
+      appData.sessions.push(newSess);
+      activeWorkoutCategory = 'cardio';
+      appData.activeSessionId = newSess.id;
+      saveData();
+      renderWorkoutSessions();
+    }
+
+    function updateCardioField(field, value) {
+      const sess = appData.sessions.find(s => s.id === appData.activeSessionId && getSessionType(s) === 'cardio');
+      if (!sess) return;
+      const c = ensureCardioData(sess);
+      c[field] = value;
+      sess._m = Date.now();
+      saveData();
+    }
+
     function openTextInputModal(action) {
       textModalAction = action;
       const inp = document.getElementById('textModalInput');
       inp.type = 'text';
       if (action === 'add_session') {
-        document.getElementById('textModalTitle').textContent = 'Thêm buổi tập mới';
-        document.getElementById('textModalLabel').textContent = 'Tên buổi tập';
-        inp.value = '';
-        inp.placeholder = 'VD: Buổi A - Thân trên, Bơi sáng...';
+        if (activeWorkoutCategory === 'cardio') {
+          document.getElementById('textModalTitle').textContent = 'Thêm môn Cardio';
+          document.getElementById('textModalLabel').textContent = 'Tên hoạt động Cardio';
+          inp.value = '';
+          inp.placeholder = 'VD: Bơi, Đạp xe, Đi bộ, Chạy bộ...';
+        } else {
+          document.getElementById('textModalTitle').textContent = 'Thêm buổi tập Gym';
+          document.getElementById('textModalLabel').textContent = 'Tên buổi tập';
+          inp.value = '';
+          inp.placeholder = 'VD: Buổi A - Thân trên, Chân & Mông...';
+        }
       } else if (action === 'rename_session') {
         const sess = appData.sessions.find(s => s.id === appData.activeSessionId);
         if (!sess) return;
-        document.getElementById('textModalTitle').textContent = 'Đổi tên buổi tập';
+        document.getElementById('textModalTitle').textContent = getSessionType(sess) === 'cardio' ? 'Đổi tên môn Cardio' : 'Đổi tên buổi tập';
         document.getElementById('textModalLabel').textContent = 'Tên mới';
         inp.value = sess.name;
         inp.placeholder = '';
@@ -3679,7 +3850,7 @@
         document.getElementById('textModalTitle').textContent = 'Thêm bài tập';
         document.getElementById('textModalLabel').textContent = 'Tên bài tập';
         inp.value = '';
-        inp.placeholder = 'VD: Squat, Lat Pulldown, Bơi tự do...';
+        inp.placeholder = 'VD: Squat, Lat Pulldown, Bench Press...';
       }
       openModal('textInputModal');
     }
@@ -3697,7 +3868,23 @@
           showToast(`Mục tiêu tuần: ${num} buổi`);
         }
       } else if (textModalAction === 'add_session') {
-        const newSess = { id: 'sess_' + Date.now(), name: val, exercises: [] };
+        const isCardio = activeWorkoutCategory === 'cardio';
+        const newSess = isCardio
+          ? {
+              id: 'sess_' + Date.now(),
+              name: val,
+              type: 'cardio',
+              cardio: { duration: '', distance: '', unit: /bơi/i.test(val) ? 'm' : 'km', note: '' },
+              exercises: [],
+              _m: Date.now()
+            }
+          : {
+              id: 'sess_' + Date.now(),
+              name: val,
+              type: 'gym',
+              exercises: [],
+              _m: Date.now()
+            };
         appData.sessions.push(newSess);
         appData.activeSessionId = newSess.id;
         saveData();
@@ -3706,6 +3893,7 @@
         const sess = appData.sessions.find(s => s.id === appData.activeSessionId);
         if (sess) {
           sess.name = val;
+          sess._m = Date.now();
           saveData();
           renderWorkoutSessions();
         }
@@ -3722,6 +3910,7 @@
             ],
             note: ''
           });
+          sess._m = Date.now();
           saveData();
           renderWorkoutSessions();
         }
@@ -3790,7 +3979,8 @@
     function confirmDeleteSession() {
       recordDeletedId(appData.activeSessionId);
       appData.sessions = appData.sessions.filter(s => s.id !== appData.activeSessionId);
-      appData.activeSessionId = appData.sessions.length ? appData.sessions[0].id : null;
+      const remainingInCat = appData.sessions.filter(s => getSessionType(s) === activeWorkoutCategory);
+      appData.activeSessionId = remainingInCat.length ? remainingInCat[0].id : null;
       saveData();
       closeModal('confirmDeleteModal');
       renderWorkoutSessions();
@@ -3818,57 +4008,298 @@
     function completeWorkoutSession() {
       const sess = appData.sessions.find(s => s.id === appData.activeSessionId);
       if (!sess) return;
-      const today = getTodayStr();
+      const logDate = selectedWorkoutLogDate || getTodayStr();
+      const [ly, lm, ld] = logDate.split('-');
+      const dateShort = `${ld}/${lm}`;
+
+      if (getSessionType(sess) === 'cardio') {
+        const c = ensureCardioData(sess);
+        const key = 'cardio:' + sess.name.trim().toLowerCase();
+        const prevHist = appData.exerciseHistory[key];
+        if (!prevHist || !prevHist.date || logDate >= prevHist.date) {
+          appData.exerciseHistory[key] = {
+            date: logDate,
+            duration: c.duration || '',
+            distance: c.distance || '',
+            unit: c.unit || 'km',
+            note: c.note || ''
+          };
+        }
+        const parts = [];
+        if (c.duration) parts.push(`${c.duration} phút`);
+        if (c.distance) parts.push(`${c.distance} ${c.unit || 'km'}`);
+        if (c.note) parts.push(c.note);
+
+        appData.workoutLogs.push({
+          id: 'wl_' + Date.now(),
+          date: logDate,
+          sessionName: sess.name,
+          summary: parts.join(' • '),
+          _m: Date.now()
+        });
+
+        selectedWorkoutLogDate = getTodayStr();
+        saveData();
+        renderWorkoutTab();
+        showToast(`Đã lưu "${sess.name}" (${dateShort}) vào lịch!`);
+        return;
+      }
+
       const summaryParts = [];
 
       sess.exercises.forEach(ex => {
         const list = ensureExerciseSetList(ex);
         const key = ex.name.trim().toLowerCase();
-        appData.exerciseHistory[key] = {
-          date: today,
-          setList: list.map(s => ({ kg: s.kg || '0', reps: s.reps || '-' })),
-          note: ex.note || ''
-        };
+        const prevHist = appData.exerciseHistory[key];
+        if (!prevHist || !prevHist.date || logDate >= prevHist.date) {
+          appData.exerciseHistory[key] = {
+            date: logDate,
+            setList: list.map(s => ({ kg: s.kg || '0', reps: s.reps || '-' })),
+            note: ex.note || ''
+          };
+        }
         const repsSummary = list.map(s => (s.kg ? `${s.kg}kg×${s.reps || '-'}` : `${s.reps || '-'}`)).join('/');
         summaryParts.push(`${ex.name}: ${list.length} set (${repsSummary})`);
       });
 
       appData.workoutLogs.push({
-        date: today,
+        id: 'wl_' + Date.now(),
+        date: logDate,
         sessionName: sess.name,
-        summary: summaryParts.slice(0, 3).join(', ')
+        summary: summaryParts.slice(0, 3).join(', '),
+        _m: Date.now()
       });
 
+      selectedWorkoutLogDate = getTodayStr();
       saveData();
       renderWorkoutTab();
-      showToast(`Đã lưu "${sess.name}" vào lịch!`);
+      showToast(`Đã lưu "${sess.name}" (${dateShort}) vào lịch!`);
+    }
+
+    function ensureWorkoutLogIds() {
+      let changed = false;
+      appData.workoutLogs.forEach((w, idx) => {
+        if (w && !w.id) {
+          w.id = `wl_legacy_${idx}_${String(w.date || '').replace(/\D/g, '')}`;
+          changed = true;
+        }
+      });
+      if (changed) saveData({ background: true });
+    }
+
+    function renderWorkoutLogsHistory() {
+      const container = document.getElementById('workoutHistoryCard');
+      if (!container) return;
+      ensureWorkoutLogIds();
+
+      const getLogTs = (w, idx) => {
+        if (Number(w._m)) return Number(w._m);
+        const m = String(w.id || '').match(/_(\d{10,})$/);
+        return m ? parseInt(m[1], 10) : idx;
+      };
+
+      const sortedLogs = appData.workoutLogs
+        .map((w, idx) => ({ w, idx }))
+        .sort((a, b) => {
+          const dA = a.w.date || '';
+          const dB = b.w.date || '';
+          if (dA !== dB) return dB.localeCompare(dA);
+          return getLogTs(b.w, b.idx) - getLogTs(a.w, a.idx);
+        })
+        .map(x => x.w)
+        .slice(0, 15);
+
+      let html = `
+        <div class="section-header">
+          <span class="section-title">Lịch sử tập gần đây</span>
+          <span style="font-size:11px; color:var(--text-muted); font-weight:600;">${appData.workoutLogs.length} buổi</span>
+        </div>
+      `;
+
+      if (!sortedLogs.length) {
+        html += `<div style="font-size:12px; color:var(--text-muted); text-align:center; padding:8px 0;">Chưa có buổi tập nào được lưu.</div>`;
+        container.innerHTML = html;
+        return;
+      }
+
+      let lastDate = null;
+      sortedLogs.forEach(w => {
+        const dKey = w.date || '';
+        if (dKey !== lastDate) {
+          html += `<div class="list-date-group-header"><span>${escapeHtml(formatDateGroupLabel(dKey))}</span></div>`;
+          lastDate = dKey;
+        }
+        html += `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid var(--border); font-size:12px;">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:700; word-break:break-word;">${escapeHtml(w.sessionName || 'Buổi tập')}</div>
+              ${w.summary ? `<div style="font-size:11px; color:var(--text-muted); margin-top:2px; word-break:break-word;">${escapeHtml(w.summary)}</div>` : ''}
+            </div>
+            <button class="btn btn-xs" style="padding:4px 7px; flex-shrink:0;" title="Chỉnh sửa buổi tập" onclick="openEditWorkoutLogModal('${w.id}')">✎ Sửa</button>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function openEditWorkoutLogModal(id) {
+      ensureWorkoutLogIds();
+      const log = appData.workoutLogs.find(w => w.id === id);
+      if (!log) return;
+      document.getElementById('editWorkoutLogId').value = log.id;
+      document.getElementById('editWorkoutLogDate').value = log.date || getTodayStr();
+      document.getElementById('editWorkoutLogName').value = log.sessionName || '';
+      document.getElementById('editWorkoutLogSummary').value = log.summary || '';
+      document.getElementById('deleteWorkoutLogConfirmBox').style.display = 'none';
+      document.getElementById('editWorkoutLogActions').style.display = 'flex';
+      openModal('editWorkoutLogModal');
+    }
+
+    function saveWorkoutLogEdit() {
+      const id = document.getElementById('editWorkoutLogId').value;
+      const dateVal = document.getElementById('editWorkoutLogDate').value || getTodayStr();
+      const nameVal = document.getElementById('editWorkoutLogName').value.trim();
+      const summaryVal = document.getElementById('editWorkoutLogSummary').value.trim();
+      if (!id || !nameVal) {
+        showToast('Hãy nhập tên buổi tập nhé');
+        return;
+      }
+      const log = appData.workoutLogs.find(w => w.id === id);
+      if (!log) return;
+      log.date = dateVal;
+      log.sessionName = nameVal;
+      log.summary = summaryVal;
+      log._m = Date.now();
+      saveData();
+      closeModal('editWorkoutLogModal');
+      renderWorkoutTab();
+      renderCalendar();
+      showToast('Đã cập nhật buổi tập');
+    }
+
+    function requestDeleteWorkoutLog() {
+      document.getElementById('deleteWorkoutLogConfirmBox').style.display = 'block';
+      document.getElementById('editWorkoutLogActions').style.display = 'none';
+    }
+
+    function cancelDeleteWorkoutLog() {
+      document.getElementById('deleteWorkoutLogConfirmBox').style.display = 'none';
+      document.getElementById('editWorkoutLogActions').style.display = 'flex';
+    }
+
+    function confirmDeleteWorkoutLog() {
+      const id = document.getElementById('editWorkoutLogId').value;
+      if (!id) return;
+      recordDeletedId(id);
+      appData.workoutLogs = appData.workoutLogs.filter(w => w.id !== id);
+      saveData();
+      closeModal('editWorkoutLogModal');
+      renderWorkoutTab();
+      renderCalendar();
+      showToast('Đã xóa buổi tập khỏi lịch sử');
     }
 
     function renderWorkoutSessions() {
       const tabsRow = document.getElementById('sessionTabsRow');
       const container = document.getElementById('activeSessionContainer');
+      const gymBtn = document.getElementById('workout-cat-gym-btn');
+      const cardioBtn = document.getElementById('workout-cat-cardio-btn');
+      const addBtn = document.getElementById('addSessionBtn');
 
-      if (!appData.sessions.length) {
+      if (gymBtn) gymBtn.classList.toggle('active', activeWorkoutCategory === 'gym');
+      if (cardioBtn) cardioBtn.classList.toggle('active', activeWorkoutCategory === 'cardio');
+      if (addBtn) addBtn.textContent = activeWorkoutCategory === 'cardio' ? '+ Thêm môn' : '+ Thêm buổi tập';
+
+      const catSessions = appData.sessions.filter(s => getSessionType(s) === activeWorkoutCategory);
+
+      if (!catSessions.length) {
         tabsRow.innerHTML = '';
-        container.innerHTML = `
-          <div style="text-align:center; padding:18px 10px; border:1px dashed var(--border); border-radius:10px; color:var(--text-muted); font-size:12px;">
-            Chưa có buổi tập nào. Bấm <strong>+ Thêm buổi tập</strong> ở góc trên để tự tạo lịch tập của bạn.
-          </div>
-        `;
+        if (activeWorkoutCategory === 'cardio') {
+          container.innerHTML = `
+            <div style="text-align:center; padding:16px 10px; border:1px dashed var(--border); border-radius:10px; color:var(--text-muted); font-size:12px;">
+              Chưa có môn Cardio nào. Chọn nhanh bên dưới hoặc bấm <strong>+ Thêm môn</strong>.
+              <div class="cardio-quick-chips">
+                <button class="btn btn-xs" onclick="quickAddCardioSession('Bơi', 'm')">+ Bơi</button>
+                <button class="btn btn-xs" onclick="quickAddCardioSession('Đạp xe', 'km')">+ Đạp xe</button>
+                <button class="btn btn-xs" onclick="quickAddCardioSession('Đi bộ', 'km')">+ Đi bộ</button>
+                <button class="btn btn-xs" onclick="quickAddCardioSession('Chạy bộ', 'km')">+ Chạy bộ</button>
+              </div>
+            </div>
+          `;
+        } else {
+          container.innerHTML = `
+            <div style="text-align:center; padding:18px 10px; border:1px dashed var(--border); border-radius:10px; color:var(--text-muted); font-size:12px;">
+              Chưa có buổi tập Gym nào. Bấm <strong>+ Thêm buổi tập</strong> ở góc trên để tự tạo lịch tập của bạn.
+            </div>
+          `;
+        }
         return;
       }
 
-      if (!appData.sessions.some(s => s.id === appData.activeSessionId)) {
-        appData.activeSessionId = appData.sessions[0].id;
+      if (!catSessions.some(s => s.id === appData.activeSessionId)) {
+        appData.activeSessionId = catSessions[0].id;
       }
 
-      tabsRow.innerHTML = appData.sessions.map(s => `
+      tabsRow.innerHTML = catSessions.map(s => `
         <button class="session-pill ${s.id === appData.activeSessionId ? 'active' : ''}" onclick="selectWorkoutSession('${s.id}')">
           ${escapeHtml(s.name)}
         </button>
       `).join('');
 
-      const activeSess = appData.sessions.find(s => s.id === appData.activeSessionId);
+      const activeSess = catSessions.find(s => s.id === appData.activeSessionId);
+
+      // Giao diện riêng cho Cardio (không bắt thêm bài tập / set)
+      if (activeWorkoutCategory === 'cardio') {
+        const c = ensureCardioData(activeSess);
+        const prev = appData.exerciseHistory['cardio:' + activeSess.name.trim().toLowerCase()];
+        let prevDetailParts = [];
+        if (prev) {
+          if (prev.duration) prevDetailParts.push(`${escapeHtml(prev.duration)} phút`);
+          if (prev.distance) prevDetailParts.push(`${escapeHtml(prev.distance)} ${escapeHtml(prev.unit || 'km')}`);
+        }
+        const prevText = prev
+          ? `Buổi trước (${prev.date.slice(5).replace('-', '/')}): <strong>${prevDetailParts.length ? prevDetailParts.join(' • ') : 'Đã hoàn thành'}</strong>${prev.note ? ' — ' + escapeHtml(prev.note) : ''}`
+          : 'Buổi trước: Chưa có dữ liệu ghi nhận';
+
+        container.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px;">
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-xs" onclick="openTextInputModal('rename_session')">Đổi tên</button>
+              <button class="btn btn-xs" style="color:var(--red-text);" onclick="openConfirmDeleteSession()">Xóa môn</button>
+            </div>
+            <span style="font-size:11px; color:var(--text-muted); font-weight:600;">Cardio</span>
+          </div>
+          <div class="exercise-box">
+            <strong style="font-size:13px;">${escapeHtml(activeSess.name)}</strong>
+            <div class="prev-record">${prevText}</div>
+            <div class="cardio-inputs-grid">
+              <div>
+                <label class="form-label" style="font-size:11px; color:var(--text-muted);">Thời gian (phút)</label>
+                <input class="input" type="number" inputmode="decimal" style="padding:6px 8px;" placeholder="VD: 45" value="${escapeHtml(c.duration)}" oninput="updateCardioField('duration', this.value)" />
+              </div>
+              <div>
+                <label class="form-label" style="font-size:11px; color:var(--text-muted);">Quãng đường</label>
+                <div class="cardio-dist-row">
+                  <input class="input" type="number" inputmode="decimal" style="padding:6px 8px;" placeholder="VD: 10" value="${escapeHtml(c.distance)}" oninput="updateCardioField('distance', this.value)" />
+                  <select class="select" style="padding:6px 4px; font-size:12px;" onchange="updateCardioField('unit', this.value)">
+                    <option value="km" ${c.unit === 'km' ? 'selected' : ''}>km</option>
+                    <option value="m" ${c.unit === 'm' ? 'selected' : ''}>m</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <input class="input" style="padding:6px 8px; font-size:12px;" placeholder="Ghi chú (VD: Bơi ếch, đạp quanh công viên, nhịp tim ổn...)" value="${escapeHtml(c.note)}" oninput="updateCardioField('note', this.value)" />
+          </div>
+          <div class="workout-date-row">
+            <label style="font-size:12px; font-weight:600; color:var(--text-muted);">Ngày tập</label>
+            <input type="date" class="input" style="width:auto; padding:5px 8px; font-size:12px;" value="${escapeHtml(selectedWorkoutLogDate)}" onchange="selectedWorkoutLogDate = this.value || getTodayStr();" />
+          </div>
+          <button class="btn btn-green" style="width:100%; margin-top:4px;" onclick="completeWorkoutSession()">✓ Hoàn thành &amp; Lưu buổi tập</button>
+        `;
+        return;
+      }
+
       let html = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:6px;">
           <div style="display:flex; gap:6px;">
@@ -3932,7 +4363,13 @@
           `;
         }).join('');
 
-        html += `<button class="btn btn-green" style="width:100%; margin-top:4px;" onclick="completeWorkoutSession()">✓ Hoàn thành &amp; Lưu buổi tập</button>`;
+        html += `
+          <div class="workout-date-row">
+            <label style="font-size:12px; font-weight:600; color:var(--text-muted);">Ngày tập</label>
+            <input type="date" class="input" style="width:auto; padding:5px 8px; font-size:12px;" value="${escapeHtml(selectedWorkoutLogDate)}" onchange="selectedWorkoutLogDate = this.value || getTodayStr();" />
+          </div>
+          <button class="btn btn-green" style="width:100%; margin-top:4px;" onclick="completeWorkoutSession()">✓ Hoàn thành &amp; Lưu buổi tập</button>
+        `;
       }
 
       container.innerHTML = html;
@@ -5774,12 +6211,15 @@
       const older = preferLocal ? remoteData : localData;
       const deletedMap = mergeDeletedMaps(localData._deletedIds, remoteData._deletedIds);
 
-      // Gộp workoutLogs không trùng lặp
-      const logMap = new Map();
+      // Gộp workoutLogs theo id (hỗ trợ cả bản ghi cũ chưa có id)
+      const localLogsWithId = (localData.workoutLogs || []).filter(w => w && w.id);
+      const remoteLogsWithId = (remoteData.workoutLogs || []).filter(w => w && w.id);
+      const mergedIdLogs = mergeArrayById(localLogsWithId, remoteLogsWithId, deletedMap, localTs, remoteTs);
+      const legacyLogMap = new Map();
       [...(remoteData.workoutLogs || []), ...(localData.workoutLogs || [])].forEach(w => {
-        if (!w || !w.date) return;
+        if (!w || !w.date || w.id) return;
         const key = `${w.date}|${w.sessionName || ''}|${w.summary || ''}`;
-        if (!logMap.has(key)) logMap.set(key, w);
+        if (!legacyLogMap.has(key)) legacyLogMap.set(key, w);
       });
 
       // Gộp exerciseHistory giữ ngày mới hơn
@@ -5810,7 +6250,7 @@
         whatIfItems: mergeArrayById(localData.whatIfItems, remoteData.whatIfItems, deletedMap, localTs, remoteTs),
         nothingItems: mergeArrayById(localData.nothingItems, remoteData.nothingItems, deletedMap, localTs, remoteTs),
         sessions: mergeArrayById(localData.sessions, remoteData.sessions, deletedMap, localTs, remoteTs),
-        workoutLogs: Array.from(logMap.values()),
+        workoutLogs: [...mergedIdLogs, ...Array.from(legacyLogMap.values())],
         exerciseHistory: exHist
       };
     }
